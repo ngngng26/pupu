@@ -1,0 +1,381 @@
+﻿<UserControl x:Class="TaskPupu.Views.DatePickerPopup"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:TaskPupu.Views"
+             Width="360"
+             Background="{DynamicResource PanelBrush}"
+             FontFamily="{StaticResource AppFont}">
+    <UserControl.Resources>
+        <Style x:Key="PickerTab" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="TabBd"
+                                Background="Transparent"
+                                CornerRadius="7"
+                                Padding="18,6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="TabBd" Property="Background" Value="{DynamicResource PanelBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="QuickDateButton" TargetType="Button">
+            <Setter Property="Height" Value="46" />
+            <Setter Property="Margin" Value="2,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="9">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SoftBlueBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CalendarDayButton" TargetType="Button">
+            <Setter Property="Height" Value="48" />
+            <Setter Property="Margin" Value="0,1" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="DayBd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Margin="1,0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="DayBd" Property="Background" Value="{DynamicResource SoftBlueBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+                    <Setter Property="Foreground" Value="{DynamicResource WhiteBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsCurrentMonth}" Value="False">
+                    <Setter Property="Opacity" Value="0.35" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsToday}" Value="True">
+                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="PickerFooterButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+            <Setter Property="MinWidth" Value="120" />
+        </Style>
+    </UserControl.Resources>
+
+    <Border Background="{DynamicResource PanelBrush}"
+            BorderBrush="{DynamicResource SoftBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="16"
+            Padding="16,14">
+        <StackPanel>
+            <Grid>
+                <Border Background="{DynamicResource ChipBrush}" CornerRadius="9" HorizontalAlignment="Left">
+                    <StackPanel Orientation="Horizontal" Margin="2">
+                        <RadioButton x:Name="DateTab"
+                                     Style="{StaticResource PickerTab}"
+                                     Content="日期"
+                                     GroupName="PickerTabs"
+                                     IsChecked="True"
+                                     Checked="DateTab_OnChecked" />
+                        <RadioButton x:Name="TimeTab"
+                                     Style="{StaticResource PickerTab}"
+                                     Content="时间段"
+                                     GroupName="PickerTabs"
+                                     Checked="TimeTab_OnChecked" />
+                    </StackPanel>
+                </Border>
+                <Button Content="&#xE711;" Style="{StaticResource IconButton}"
+                        Width="26" Height="26" HorizontalAlignment="Right" FontSize="9.5"
+                        ToolTip="关闭" AutomationProperties.Name="关闭日期选择"
+                        Click="CloseOnClick" />
+            </Grid>
+
+            <StackPanel x:Name="DatePanel" Margin="0,12,0,0">
+                <UniformGrid Columns="4">
+                    <Button Style="{StaticResource QuickDateButton}" Click="TodayOnClick"
+                            AutomationProperties.Name="选择今天">
+                        <StackPanel>
+                            <TextBlock Text="&#xE706;" FontFamily="{StaticResource IconFont}" FontSize="17"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock Text="今天" FontSize="10" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource QuickDateButton}" Click="TomorrowOnClick"
+                            AutomationProperties.Name="选择明天">
+                        <StackPanel>
+                            <TextBlock Text="&#xE787;" FontFamily="{StaticResource IconFont}" FontSize="17"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock Text="明天" FontSize="10" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource QuickDateButton}" Click="NextWeekOnClick"
+                            AutomationProperties.Name="选择七天以后">
+                        <StackPanel>
+                            <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="17"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock Text="7天后" FontSize="10" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource QuickDateButton}" Click="NextMondayOnClick"
+                            AutomationProperties.Name="选择下周一">
+                        <StackPanel>
+                            <TextBlock Text="&#xE8BF;" FontFamily="{StaticResource IconFont}" FontSize="17"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock Text="下周一" FontSize="10" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Button>
+                </UniformGrid>
+
+                <Grid Margin="0,10,0,5">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="&#xE76B;" Style="{StaticResource IconButton}"
+                                Width="26" Height="26" FontSize="10.5"
+                                ToolTip="上个月" AutomationProperties.Name="上个月"
+                                Click="PreviousMonthOnClick" />
+                        <TextBlock Text="{Binding MonthLabel}" FontSize="14" FontWeight="SemiBold"
+                                   Margin="7,0" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <Button Content="&#xE76C;" Style="{StaticResource IconButton}"
+                                Width="26" Height="26" FontSize="10.5"
+                                ToolTip="下个月" AutomationProperties.Name="下个月"
+                                Click="NextMonthOnClick" />
+                    </StackPanel>
+                    <Button Content="回到今天" Style="{StaticResource GhostButton}" FontSize="10.5"
+                            Padding="6,2" HorizontalAlignment="Right" Click="TodayOnClick" />
+                </Grid>
+
+                <Grid Margin="0,0,0,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="周" Width="24" FontSize="10" HorizontalAlignment="Center"
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               Visibility="{Binding ShowWeekNumbers, Converter={StaticResource BoolToVis}}" />
+                    <ItemsControl Grid.Column="1" ItemsSource="{Binding WeekdayHeaders}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="7" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" FontSize="10" HorizontalAlignment="Center"
+                                           Foreground="{DynamicResource TextMutedBrush}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ItemsControl Grid.Column="0" ItemsSource="{Binding WeekNumbers}"
+                                  Visibility="{Binding ShowWeekNumbers, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="1" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Height="48" Margin="0,1" Width="24">
+                                    <TextBlock Text="{Binding Label}" FontSize="9"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ItemsControl Grid.Column="1" ItemsSource="{Binding Days}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="7" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource CalendarDayButton}"
+                                        Click="DayOnClick"
+                                        AutomationProperties.Name="{Binding AutomationName}">
+                                    <Grid>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding DayNumber}" FontSize="12.5" HorizontalAlignment="Center"
+                                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                            <TextBlock Text="{Binding LunarLabel}" FontSize="9" HorizontalAlignment="Center"
+                                                       Margin="0,1,0,0"
+                                                       Visibility="{Binding LunarLabel, Converter={StaticResource StringVis}}"
+                                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                       Opacity="0.78" />
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding HolidayLabel}" FontSize="8"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Top"
+                                                   Margin="2,1,0,0" FontWeight="SemiBold"
+                                                   Visibility="{Binding HolidayLabel, Converter={StaticResource StringVis}}"
+                                                   Foreground="{DynamicResource TextMutedBrush}" />
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+
+                <Grid Margin="0,9,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE823;" FontFamily="{StaticResource IconFont}" FontSize="13.5"
+                                   VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+                        <TextBlock Text="时间" FontSize="12" Margin="7,0,0,0" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                    <views:TimeWheel x:Name="SingleWheel" Width="128" Height="76"
+                                     HorizontalAlignment="Right"
+                                     TimeChanged="SingleWheel_OnTimeChanged" />
+                </Grid>
+            </StackPanel>
+
+            <StackPanel x:Name="TimePanel" Margin="0,16,0,0" Visibility="Collapsed">
+                <TextBlock Text="时间段" FontSize="14" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                <TextBlock Text="设置开始和结束日期；也可以打开“全天”。" FontSize="11" Margin="0,4,0,10"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="44" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="8" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="开始" FontSize="12" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBox x:Name="StartDateBox" Grid.Column="1"
+                             Style="{StaticResource MetaTextBox}"
+                             AutomationProperties.Name="开始日期" Tag="yyyy-MM-dd"
+                             Text="{Binding StartDateText, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <TextBlock Grid.Row="2" Text="结束" FontSize="12" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBox x:Name="EndDateBox" Grid.Row="2" Grid.Column="1"
+                             Style="{StaticResource MetaTextBox}"
+                             AutomationProperties.Name="结束日期" Tag="yyyy-MM-dd"
+                             Text="{Binding EndDateText, UpdateSourceTrigger=PropertyChanged}" />
+                </Grid>
+
+                <Grid Margin="44,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="开始时间" FontSize="11" Margin="2,0,0,4"
+                               Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Grid.Column="2" Text="结束时间" FontSize="11" Margin="2,0,0,4"
+                               Foreground="{DynamicResource TextMutedBrush}" />
+                    <views:TimeWheel x:Name="StartWheel" Grid.Row="1"
+                                     HorizontalAlignment="Left"
+                                     TimeChanged="StartWheel_OnTimeChanged" />
+                    <views:TimeWheel x:Name="EndWheel" Grid.Row="1" Grid.Column="2"
+                                     HorizontalAlignment="Left"
+                                     TimeChanged="EndWheel_OnTimeChanged" />
+                </Grid>
+
+                <CheckBox x:Name="AllDayBox" Content="全天" Margin="44,7,0,0"
+                          IsChecked="{Binding AllDay, Mode=TwoWay}"
+                          Checked="AllDay_OnChanged" Unchecked="AllDay_OnChanged" />
+
+                <TextBlock Text="快捷时间" FontSize="11" Margin="44,12,0,6"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+                <ItemsControl ItemsSource="{Binding QuickRanges}" Margin="44,0,0,0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Content="{Binding Display}" Style="{StaticResource GhostButton}" FontSize="10.5"
+                                    Padding="6,2" Tag="{Binding Value}" Click="QuickRangeOnClick" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <StackPanel Margin="0,9,0,0"
+                        Visibility="{Binding ShowTimeZone, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="时区" FontSize="11" Margin="1,0,0,4"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+                <ComboBox ItemsSource="{Binding TimeZoneOptions}"
+                          SelectedValuePath="Id"
+                          SelectedValue="{Binding TimeZoneId, Mode=TwoWay}"
+                          Height="30" AutomationProperties.Name="选择时区">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Label}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+
+            <TextBlock Text="{Binding ErrorText}" FontSize="11" Foreground="{DynamicResource DangerBrush}"
+                       Margin="0,7,0,0" TextWrapping="Wrap" />
+
+            <Grid Margin="0,12,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="0" Content="清除" Style="{StaticResource SecondaryButton}"
+                        Height="36" AutomationProperties.Name="清除日期" Click="ClearOnClick" />
+                <Button Grid.Column="2" Content="确定" Style="{StaticResource PickerFooterButton}"
+                        Height="36" AutomationProperties.Name="确定日期" Click="ConfirmOnClick" />
+            </Grid>
+        </StackPanel>
+    </Border>
+</UserControl>
