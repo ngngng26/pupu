@@ -1,0 +1,22 @@
+<UserControl x:Class="TaskPupu.Controls.Mascot"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root">
+    <Viewbox Stretch="Uniform">
+        <Canvas Width="64" Height="64">
+            <Ellipse Canvas.Left="4" Canvas.Top="12" Width="56" Height="48"
+                     Fill="#F6C87F" Stroke="#D99A55" StrokeThickness="1.2" />
+            <Path Data="M 33 13 C 31 7, 25 5, 22 3 C 27 2, 34 5, 36 12"
+                  Stroke="#6F9C72" StrokeThickness="2.4" StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round" Fill="Transparent" />
+            <Ellipse Canvas.Left="12" Canvas.Top="14" Width="7" Height="4" Fill="#F09A82" Opacity="0.55" />
+            <Ellipse Canvas.Left="45" Canvas.Top="14" Width="7" Height="4" Fill="#F09A82" Opacity="0.55" />
+            <Ellipse Canvas.Left="20" Canvas.Top="26" Width="4" Height="6" Fill="#3B2B20" />
+            <Ellipse Canvas.Left="40" Canvas.Top="26" Width="4" Height="6" Fill="#3B2B20" />
+            <Path Data="M 27 37 Q 32 41 37 37" Stroke="#7A4A2B" StrokeThickness="1.8"
+                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" />
+            <Ellipse Canvas.Left="10" Canvas.Top="34" Width="8" Height="4" Fill="#EE9C84" Opacity="0.5" />
+            <Ellipse Canvas.Left="46" Canvas.Top="34" Width="8" Height="4" Fill="#EE9C84" Opacity="0.5" />
+        </Canvas>
+    </Viewbox>
+</UserControl>
