@@ -1,0 +1,23 @@
+<UserControl x:Class="TaskPupu.Views.RichTextEditor"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+             MinHeight="190">
+    <Grid Background="{DynamicResource PanelBrush}">
+        <wv2:WebView2 x:Name="Browser" Visibility="Collapsed" />
+        <TextBox x:Name="FallbackBox"
+                 Style="{StaticResource NotesTextBox}"
+                 AcceptsReturn="True"
+                 TextWrapping="Wrap"
+                 VerticalScrollBarVisibility="Auto"
+                 Visibility="Collapsed"
+                 MaxLength="20000"
+                 TextChanged="FallbackBox_OnTextChanged" />
+        <TextBlock x:Name="LoadingText"
+                   Text="正在加载富文本编辑器…"
+                   FontSize="11"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   Foreground="{DynamicResource TextMutedBrush}" />
+    </Grid>
+</UserControl>

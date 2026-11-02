@@ -1,0 +1,318 @@
+<UserControl x:Class="TaskPupu.Views.SearchPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:TaskPupu.Converters">
+    <Grid Margin="24,4,24,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button Grid.Column="0" Width="32" Height="32" Style="{StaticResource IconButton}"
+                    Content="&#xE711;" FontSize="13" VerticalAlignment="Top"
+                    AutomationProperties.Name="关闭搜索"
+                    ToolTip="关闭搜索"
+                    Command="{Binding CloseSearchCommand}" />
+            <Border Grid.Column="1" Height="40" Margin="10,0,10,0"
+                    Background="{DynamicResource SearchBackgroundBrush}"
+                    BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="9"
+                    Padding="9,2,8,2">
+                <Grid>
+                    <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" FontSize="13"
+                               VerticalAlignment="Center" Margin="2,0,0,0" IsHitTestVisible="False"
+                               Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBox Margin="26,0,2,0" BorderThickness="0" Background="Transparent"
+                             Padding="0" FontSize="17" FontWeight="SemiBold"
+                             VerticalContentAlignment="Center"
+                             Foreground="{DynamicResource TextPrimaryBrush}"
+                             CaretBrush="{DynamicResource AccentBrush}"
+                             AutomationProperties.Name="搜索关键词"
+                             ToolTip="搜索任务、笔记，以及收纳盒文件的名称和类型"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text="搜索任务、笔记、文件名或类型" FontSize="13" Margin="26,0,0,0"
+                               VerticalAlignment="Center" IsHitTestVisible="False"
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               Visibility="{Binding IsSearchActive, Converter={StaticResource InverseBoolToVis}}" />
+                </Grid>
+            </Border>
+            <Button Grid.Column="2" Style="{StaticResource GhostButton}" FontSize="10.5"
+                    Padding="10,4" VerticalAlignment="Top"
+                    Visibility="{Binding IsSearchActive, Converter={StaticResource BoolToVis}}"
+                    AutomationProperties.Name="保存为过滤器"
+                    Click="SaveSearchFilterOnClick">保存为过滤器</Button>
+        </Grid>
+
+        <WrapPanel Grid.Row="1" Margin="0,12,0,10">
+            <Button Style="{StaticResource GhostButton}" Height="30" MinWidth="108" Padding="8,4" Margin="0,0,7,0"
+                    AutomationProperties.Name="搜索日期范围" ToolTip="按截止日期筛选"
+                    Click="OpenSearchDatePickerOnClick">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE787;" FontFamily="{StaticResource IconFont}" FontSize="10"
+                               Margin="0,0,5,0" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{Binding SearchDateLabel}" FontSize="11" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource GhostButton}" Height="30" MinWidth="108" Padding="8,4" Margin="0,0,7,0"
+                    AutomationProperties.Name="搜索清单范围" Click="OpenSearchListFilterMenuOnClick">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE70D;" FontFamily="{StaticResource IconFont}" FontSize="9"
+                               Margin="0,0,5,0" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{Binding SearchListLabel}" FontSize="11" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource GhostButton}" Height="30" MinWidth="108" Padding="8,4" Margin="0,0,7,0"
+                    AutomationProperties.Name="搜索标签范围" Click="OpenSearchTagFilterMenuOnClick">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE70D;" FontFamily="{StaticResource IconFont}" FontSize="9"
+                               Margin="0,0,5,0" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{Binding SearchTagLabel}" FontSize="11" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource GhostButton}" Height="30" MinWidth="108" Padding="8,4" Margin="0,0,7,0"
+                    AutomationProperties.Name="搜索类型" Click="OpenSearchTypeFilterMenuOnClick">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE70D;" FontFamily="{StaticResource IconFont}" FontSize="9"
+                               Margin="0,0,5,0" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{Binding SearchTypeLabel}" FontSize="11" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource GhostButton}" Height="30" MinWidth="108" Padding="8,4" Margin="0,0,7,0"
+                    AutomationProperties.Name="搜索文件类型"
+                    ToolTip="按收纳盒文件的类型筛选"
+                    Visibility="{Binding ShowSearchFileTypeFilter, Converter={StaticResource BoolToVis}}"
+                    Click="OpenSearchFileTypeFilterMenuOnClick">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE8B7;" FontFamily="{StaticResource IconFont}" FontSize="10"
+                               Margin="0,0,5,0" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{Binding SearchFileTypeButtonLabel}" FontSize="11" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource GhostButton}" Height="30" MinWidth="108" Padding="8,4"
+                    AutomationProperties.Name="搜索状态范围" Click="OpenSearchStatusFilterMenuOnClick">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE70D;" FontFamily="{StaticResource IconFont}" FontSize="9"
+                               Margin="0,0,5,0" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{Binding SearchStatusLabel}" FontSize="11" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+        </WrapPanel>
+
+        <TextBlock Grid.Row="2" Text="{Binding SearchResultText}" FontSize="10.5" Margin="1,0,0,7"
+                   Foreground="{DynamicResource TextMutedBrush}" />
+
+        <Grid Grid.Row="3">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="1,0,0,5"
+                  Visibility="{Binding HasSearchFileResults, Converter={StaticResource BoolToVis}}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE8B7;" FontFamily="{StaticResource IconFont}" FontSize="10"
+                               VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
+                    <TextBlock Text="收纳盒文件" FontSize="11" FontWeight="SemiBold" Margin="5,0,0,0"
+                               Foreground="{DynamicResource SectionHeaderTextBrush}" />
+                </StackPanel>
+                <TextBlock Text="{Binding SearchFileSummary}" FontSize="9.5" HorizontalAlignment="Right"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+            </Grid>
+            <ScrollViewer Grid.Row="1" MaxHeight="200" VerticalScrollBarVisibility="Auto"
+                          Visibility="{Binding HasSearchFileResults, Converter={StaticResource BoolToVis}}">
+                <ItemsControl ItemsSource="{Binding SearchFileResults}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource GhostButton}" Padding="0" Margin="0"
+                                    HorizontalContentAlignment="Stretch"
+                                    ToolTip="点击打开收纳盒并定位文件"
+                                    AutomationProperties.Name="{Binding DisplayName}"
+                                    Click="FileResult_OnClick">
+                            <Border Margin="0,2" Padding="9,6" CornerRadius="9"
+                                    Background="{DynamicResource ChipBrush}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="26" Height="26" CornerRadius="7"
+                                            Background="{DynamicResource AccentSoftBrush}">
+                                        <TextBlock Text="&#xE8B7;" FontFamily="{StaticResource IconFont}"
+                                                   FontSize="11" HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource AccentBrush}" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                        <TextBlock Text="{Binding DisplayName}" FontSize="12"
+                                                   FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock FontSize="9.5" Margin="0,2,0,0"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Foreground="{DynamicResource TextMutedBrush}">
+                                            <Run Text="{Binding BoxName, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding KindLabel, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding SizeLabel, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="{Binding ModeLabel}" FontSize="9.5"
+                                               Margin="8,0,0,0" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                </Grid>
+                            </Border>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <Grid Grid.Row="2" Margin="1,0,0,5"
+                  Visibility="{Binding HasSearchNoteResults, Converter={StaticResource BoolToVis}}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE70F;" FontFamily="{StaticResource IconFont}" FontSize="10"
+                               VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
+                    <TextBlock Text="笔记" FontSize="11" FontWeight="SemiBold" Margin="5,0,0,0"
+                               Foreground="{DynamicResource SectionHeaderTextBrush}" />
+                </StackPanel>
+                <TextBlock Text="双击笔记可独立编辑" FontSize="9.5" HorizontalAlignment="Right"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+            </Grid>
+            <ScrollViewer Grid.Row="3" MaxHeight="240" VerticalScrollBarVisibility="Auto"
+                          Visibility="{Binding HasSearchNoteResults, Converter={StaticResource BoolToVis}}">
+                <ItemsControl ItemsSource="{Binding SearchNoteResults}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="0,2" Padding="9,6" CornerRadius="9"
+                                    Background="{DynamicResource ChipBrush}"
+                                    MouseLeftButtonDown="NoteResult_OnMouseLeftButtonDown"
+                                    ToolTip="点击打开笔记窗口">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding DisplayTitle}" FontSize="12.5"
+                                                       FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <Border CornerRadius="7" Padding="4,0,4,1" Margin="6,0,0,0"
+                                                    Background="{DynamicResource AccentSoftBrush}"
+                                                    Visibility="{Binding IsPinned, Converter={StaticResource BoolToVis}}">
+                                                <TextBlock Text="置顶" FontSize="8.5"
+                                                           Foreground="{DynamicResource AccentBrush}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Excerpt}" FontSize="10" Margin="0,2,0,0"
+                                                   TextWrapping="Wrap" MaxHeight="28"
+                                                   Foreground="{DynamicResource TextMutedBrush}" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{Binding ListLabel}" FontSize="9.5"
+                                               Margin="10,0,0,0" VerticalAlignment="Top"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <ListBox Grid.Row="4" ItemsSource="{Binding SearchResults}"
+                     Background="Transparent" BorderThickness="0"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                     VirtualizingPanel.IsVirtualizing="True"
+                     VirtualizingPanel.VirtualizationMode="Recycling">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Margin" Value="0" />
+                        <Setter Property="Focusable" Value="False" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <ContentPresenter />
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border Margin="0,2" Padding="8,6" CornerRadius="9"
+                                Background="{DynamicResource ChipBrush}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="26" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <CheckBox Grid.Column="0" VerticalAlignment="Top" Margin="0,1,0,0"
+                                          IsChecked="{Binding IsCompleted, Mode=TwoWay}"
+                                          AutomationProperties.Name="标记完成或恢复"
+                                          Command="{Binding DataContext.ToggleTaskCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                          CommandParameter="{Binding}" />
+                                <Button Grid.Column="1" Style="{StaticResource TaskTitleButton}"
+                                        HorizontalContentAlignment="Stretch"
+                                        AutomationProperties.Name="{Binding Title}"
+                                        Command="{Binding DataContext.OpenTaskCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        CommandParameter="{Binding}">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" TextWrapping="Wrap" FontSize="13" LineHeight="18"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                                        <ItemsControl ItemsSource="{Binding Tags}" Margin="0,3,0,0">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border CornerRadius="9" Padding="6,1" Margin="0,0,4,2"
+                                                            Background="{Binding Converter={StaticResource TagSoftBrush}}">
+                                                        <TextBlock Text="{Binding}" FontSize="10"
+                                                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Button>
+                                <StackPanel Grid.Column="2" VerticalAlignment="Top" Margin="8,0,0,0">
+                                    <TextBlock Text="{Binding RowDateLabel}" FontSize="10.5"
+                                               HorizontalAlignment="Right" Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock Text="{Binding PriorityLabel}" FontSize="10"
+                                               Margin="0,3,0,0" HorizontalAlignment="Right"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <Border Grid.RowSpan="3" Background="{DynamicResource MainSurfaceBrush}" Padding="20"
+                    Visibility="{Binding HasSearchResults, Converter={StaticResource InverseBoolToVis}}">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" FontSize="28"
+                               HorizontalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="没有找到匹配的任务或笔记" FontSize="14" FontWeight="SemiBold"
+                               HorizontalAlignment="Center" Margin="0,10,0,0" />
+                    <TextBlock Text="换一个关键词或调整筛选条件试试。" FontSize="11.5"
+                               HorizontalAlignment="Center" Margin="0,5,0,0"
+                               Foreground="{DynamicResource TextMutedBrush}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

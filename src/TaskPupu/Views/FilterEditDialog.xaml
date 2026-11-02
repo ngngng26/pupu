@@ -1,0 +1,99 @@
+<Window x:Class="TaskPupu.Views.FilterEditDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="新建过滤器"
+        Icon="pack://application:,,,/Assets/app.ico"
+        Width="460"
+        Height="540"
+        MinWidth="420"
+        MinHeight="440"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Style="{StaticResource AppWindow}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="26,22,26,10">
+            <TextBlock x:Name="HeadingText" Text="新建过滤器" FontSize="22" FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextPrimaryBrush}" />
+            <TextBlock Text="用任务标签组合出自己的视图。" FontSize="11.5" Margin="0,5,0,0"
+                       Foreground="{DynamicResource TextMutedBrush}" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="26,0,26,10">
+            <StackPanel>
+                <TextBlock Text="名称" FontSize="10.5" Margin="1,0,0,5"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+                <TextBox x:Name="NameBox" Style="{StaticResource MetaTextBox}"
+                         AutomationProperties.Name="过滤器名称"
+                         Tag="例如：本周重点"
+                         MaxLength="20" />
+
+                <TextBlock Text="关键词（可选）" FontSize="10.5" Margin="1,15,0,5"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+                <TextBox x:Name="KeywordBox" Style="{StaticResource MetaTextBox}"
+                         AutomationProperties.Name="过滤器关键词"
+                         Tag="例如：会议、周报" MaxLength="80" />
+
+                <TextBlock Text="标签条件（可选）" FontSize="10.5" Margin="1,15,0,6"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+                <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource SoftBorderBrush}"
+                        BorderThickness="1" CornerRadius="10" Padding="11,9">
+                    <StackPanel>
+                        <ItemsControl x:Name="TagsList">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox Content="{Binding Name}"
+                                              IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                              Margin="0,0,14,7"
+                                              FontSize="12" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock x:Name="NoTagsText" Text="还没有标签。先在任务里添加标签，或在设置中添加常用标签。"
+                                   FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"
+                                   Visibility="Collapsed" />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="匹配方式" FontSize="10.5" Margin="1,15,0,6"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="AnyRadio" Content="包含任意标签" FontSize="12" Margin="0,0,20,0"
+                                 GroupName="MatchMode" IsChecked="True" />
+                    <RadioButton x:Name="AllRadio" Content="同时包含所有标签" FontSize="12"
+                                 GroupName="MatchMode" />
+                </StackPanel>
+
+                <TextBlock x:Name="ErrorText" FontSize="11" Foreground="{DynamicResource DangerBrush}"
+                           Margin="1,12,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid Grid.Row="2" Margin="26,8,26,22">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button x:Name="DeleteButton" Content="删除过滤器" Style="{StaticResource GhostButton}"
+                    Foreground="{DynamicResource DangerBrush}" Padding="9,5" Visibility="Collapsed"
+                    AutomationProperties.Name="删除过滤器" Click="DeleteOnClick" />
+            <Button Grid.Column="2" Content="取消" Style="{StaticResource SecondaryButton}"
+                    MinWidth="84" AutomationProperties.Name="取消" Click="CancelOnClick" />
+            <Button Grid.Column="4" Content="保存" Style="{StaticResource PrimaryButton}"
+                    MinWidth="96" AutomationProperties.Name="保存" Click="SaveOnClick" />
+        </Grid>
+    </Grid>
+</Window>

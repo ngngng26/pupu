@@ -1,0 +1,165 @@
+﻿<Window x:Class="TaskPupu.Views.MergedHostWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="合并视图"
+        Width="1040" Height="720"
+        MinWidth="820" MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource MainBackgroundBrush}"
+        FontFamily="{StaticResource AppFont}">
+    <Grid Margin="16">
+        <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource AppBorderBrush}"
+                BorderThickness="1" CornerRadius="14" Padding="16">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="7" Height="38" CornerRadius="4"
+                                Background="{Binding Host.Color}" VerticalAlignment="Center" />
+                        <StackPanel Margin="11,0,0,0">
+                            <TextBlock Text="{Binding Host.Name}" FontSize="20" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <TextBlock Text="{Binding Subtitle}" FontSize="11" Margin="0,3,0,0"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                        <Button Content="纵向分组" Style="{StaticResource GhostButton}" FontSize="10.5"
+                                Padding="8,4" Click="SectionLayoutOnClick" />
+                        <Button Content="顶部标签" Style="{StaticResource GhostButton}" FontSize="10.5"
+                                Padding="8,4" Margin="5,0,0,0" Click="TabLayoutOnClick" />
+                        <Button Content="刷新" Style="{StaticResource GhostButton}" FontSize="10.5"
+                                Padding="8,4" Margin="5,0,0,0" Click="RefreshOnClick" />
+                    </StackPanel>
+                </Grid>
+
+                <Border Grid.Row="1" Height="1" Margin="0,13,0,10"
+                        Background="{DynamicResource SoftBorderBrush}" />
+
+                <TabControl Grid.Row="2" ItemsSource="{Binding Groups}"
+                            Visibility="{Binding IsTabLayout, Converter={StaticResource BoolToVis}}"
+                            Background="Transparent" BorderThickness="0">
+                    <TabControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Margin="3,2">
+                                <Border Width="7" Height="7" CornerRadius="4" Background="{Binding Box.Color}"
+                                        VerticalAlignment="Center" Margin="0,0,5,0" />
+                                <TextBlock Text="{Binding Box.Name}" FontSize="11" />
+                                <TextBlock Text="{Binding CountLabel}" FontSize="9.5" Margin="5,0,0,0"
+                                           Foreground="{DynamicResource TextMutedBrush}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </TabControl.ItemTemplate>
+                    <TabControl.ContentTemplate>
+                        <DataTemplate>
+                            <ItemsControl ItemsSource="{Binding Items}" Margin="2,8,2,2">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Width="210" Height="58" Margin="4"
+                                                Background="{DynamicResource ChipBrush}"
+                                                BorderBrush="{DynamicResource SoftBorderBrush}"
+                                                BorderThickness="1" CornerRadius="9"
+                                                MouseLeftButtonDown="Item_OnMouseLeftButtonDown"
+                                                ToolTip="{Binding Item.DisplayName}">
+                                            <Grid Margin="8,6">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="38" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Width="30" Height="30" CornerRadius="7"
+                                                        Background="{DynamicResource AccentSoftBrush}">
+                                                    <TextBlock Text="{Binding Item.TypeLabel}" FontSize="9"
+                                                               FontWeight="SemiBold"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                               Foreground="{DynamicResource AccentBrush}" />
+                                                </Border>
+                                                <StackPanel Grid.Column="1" Margin="7,0,0,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Item.DisplayName}" FontSize="11"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                    <TextBlock Text="{Binding Box.Name}" FontSize="9" Margin="0,3,0,0"
+                                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </DataTemplate>
+                    </TabControl.ContentTemplate>
+                </TabControl>
+
+                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto"
+                              Visibility="{Binding IsSectionLayout, Converter={StaticResource BoolToVis}}">
+                    <ItemsControl ItemsSource="{Binding Groups}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,12">
+                                    <Grid Margin="2,0,0,5">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Border Width="8" Height="8" CornerRadius="4"
+                                                    Background="{Binding Box.Color}" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding Box.Name}" FontSize="12.5" FontWeight="SemiBold"
+                                                       Margin="7,0,0,0"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            <TextBlock Text="{Binding CountLabel}" FontSize="10" Margin="7,1,0,0"
+                                                       Foreground="{DynamicResource TextMutedBrush}" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <ItemsControl ItemsSource="{Binding Items}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Width="210" Height="58" Margin="4"
+                                                        Background="{DynamicResource ChipBrush}"
+                                                        BorderBrush="{DynamicResource SoftBorderBrush}"
+                                                        BorderThickness="1" CornerRadius="9"
+                                                        MouseLeftButtonDown="Item_OnMouseLeftButtonDown"
+                                                        ToolTip="{Binding Item.DisplayName}">
+                                                    <Grid Margin="8,6">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="38" />
+                                                            <ColumnDefinition Width="*" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <Border Width="30" Height="30" CornerRadius="7"
+                                                                Background="{DynamicResource AccentSoftBrush}">
+                                                            <TextBlock Text="{Binding Item.TypeLabel}" FontSize="9"
+                                                                       FontWeight="SemiBold"
+                                                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                       Foreground="{DynamicResource AccentBrush}" />
+                                                        </Border>
+                                                        <StackPanel Grid.Column="1" Margin="7,0,0,0" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Item.DisplayName}" FontSize="11"
+                                                                       TextTrimming="CharacterEllipsis"
+                                                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                            <TextBlock Text="{Binding Item.SizeLabel}" FontSize="9" Margin="0,3,0,0"
+                                                                       Foreground="{DynamicResource TextMutedBrush}" />
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <TextBlock Grid.Row="3" Text="{Binding StatusText}" FontSize="10.5" Margin="0,8,0,0"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,481 @@
+<Window x:Class="TaskPupu.Views.FlowWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="clr-namespace:TaskPupu.Core.Models"
+        Title="自动整理"
+        Width="1180" Height="800"
+        MinWidth="980" MinHeight="640"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource MainBackgroundBrush}"
+        FontFamily="{StaticResource AppFont}">
+    <Grid Margin="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="292" />
+            <ColumnDefinition Width="14" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource AppBorderBrush}"
+                BorderThickness="1" CornerRadius="14" Padding="10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid Margin="4,3,4,10">
+                    <StackPanel>
+                        <TextBlock Text="自动整理" FontSize="15" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="PoggetCore Flow 节点" FontSize="10" Margin="0,2,0,0"
+                                   Foreground="{DynamicResource TextMutedBrush}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="&#xE897;" Style="{StaticResource IconButton}"
+                                Width="26" Height="26" Margin="0,0,3,0"
+                                ToolTip="自动整理教程"
+                                AutomationProperties.Name="打开自动整理教程"
+                                Click="TutorialOnClick" />
+                        <Button Content="&#xE710;" Style="{StaticResource IconButton}"
+                                Width="26" Height="26"
+                                ToolTip="新建自动整理" AutomationProperties.Name="新建自动整理"
+                                Click="AddFlowOnClick" />
+                    </StackPanel>
+                </Grid>
+                <ListBox Grid.Row="1" ItemsSource="{Binding Flows}"
+                         SelectedItem="{Binding SelectedFlow, Mode=TwoWay}"
+                         Background="Transparent" BorderThickness="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="Margin" Value="0,0,0,3" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="Bd" Background="Transparent" CornerRadius="8" Padding="9,8">
+                                            <ContentPresenter />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SoftBlueBrush}" />
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis"
+                                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock Text="已启用" FontSize="9" HorizontalAlignment="Right"
+                                               Foreground="{DynamicResource AccentBrush}"
+                                               Visibility="{Binding Enabled, Converter={StaticResource BoolToVis}}" />
+                                </Grid>
+                                <TextBlock Text="{Binding TriggerLabel}" FontSize="10" Margin="0,3,0,0"
+                                           Foreground="{DynamicResource TextMutedBrush}" />
+                                <TextBlock Text="{Binding LastRunText}" FontSize="9" Margin="0,2,0,0"
+                                           TextTrimming="CharacterEllipsis"
+                                           Foreground="{DynamicResource TextMutedBrush}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Border>
+
+        <Border Grid.Column="2" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource AppBorderBrush}"
+                BorderThickness="1" CornerRadius="14" Padding="16">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid IsEnabled="{Binding HasSelectedFlow}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox Style="{StaticResource DetailTitleTextBox}"
+                             Text="{Binding SelectedFlow.Name, UpdateSourceTrigger=PropertyChanged}"
+                             AutomationProperties.Name="自动整理名称" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0">
+                        <CheckBox Content="启用" IsChecked="{Binding SelectedFlow.Enabled, Mode=TwoWay}"
+                                  VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <Button Content="运行" Style="{StaticResource SecondaryButton}"
+                                FontSize="11" Padding="10,5" Click="RunOnClick" />
+                        <Button Content="删除" Style="{StaticResource GhostButton}"
+                                FontSize="11" Padding="9,5" Margin="6,0,0,0"
+                                Foreground="{DynamicResource DangerBrush}" Click="DeleteFlowOnClick" />
+                    </StackPanel>
+                </Grid>
+
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,14,0,0"
+                              IsEnabled="{Binding HasSelectedFlow}">
+                    <StackPanel>
+                        <TextBlock Text="触发条件" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <ComboBox Margin="0,7,0,0"
+                                  ItemsSource="{Binding TriggerTypeOptions}"
+                                  SelectedValuePath="Value"
+                                  SelectedValue="{Binding SelectedFlow.TriggerType, Mode=TwoWay}"
+                                  AutomationProperties.Name="触发类型">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate><TextBlock Text="{Binding Label}" FontSize="11.5" /></DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+
+                        <StackPanel Margin="0,8,0,0"
+                                    Visibility="{Binding SelectedFlow.TriggerType, Converter={StaticResource EnumVis}, ConverterParameter={x:Static models:FlowTriggerType.Manual}}">
+                            <TextBlock Text="手动触发的流程只在点击“运行”时执行。" FontSize="10.5"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                        </StackPanel>
+
+                        <StackPanel Margin="0,8,0,0"
+                                    Visibility="{Binding SelectedFlow.TriggerType, Converter={StaticResource EnumVis}, ConverterParameter={x:Static models:FlowTriggerType.Directory}}">
+                            <TextBlock Text="监控目录" FontSize="10.5" Margin="1,0,0,4"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox Style="{StaticResource MetaTextBox}"
+                                         Text="{Binding SelectedFlow.DirectoryPath, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="监控目录" />
+                                <Button Grid.Column="1" Content="选择" Style="{StaticResource GhostButton}"
+                                        FontSize="10.5" Padding="8,4" Margin="6,0,0,0" Click="BrowseDirectoryOnClick" />
+                            </Grid>
+                            <TextBlock Text="{Binding SelectedFlow.DirectoryPath, StringFormat=已选文件夹：{0}}"
+                                       FontSize="9.5" Margin="2,4,0,0" TextWrapping="Wrap"
+                                       ToolTip="{Binding SelectedFlow.DirectoryPath}"
+                                       Foreground="{DynamicResource TextMutedBrush}"
+                                       Visibility="{Binding SelectedFlow.DirectoryPath, Converter={StaticResource StringVis}}" />
+                            <Grid Margin="0,7,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="100" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,3">
+                                        <TextBlock Text="文件名正则（可选）" FontSize="10.5" Margin="1,0,0,0"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource TextMutedBrush}" />
+                                        <ComboBox x:Name="NameRegexPreset" Width="120" HorizontalAlignment="Right"
+                                                  ItemsSource="{Binding RegexPresetOptions}"
+                                                  DisplayMemberPath="Label" SelectedIndex="0"
+                                                  FontSize="9.5"
+                                                  ToolTip="选择常用文件类型预设，自动填入下方正则"
+                                                  AutomationProperties.Name="文件名正则预设"
+                                                  SelectionChanged="NameRegexPresetOnChanged" />
+                                    </Grid>
+                                    <TextBox Style="{StaticResource MetaTextBox}"
+                                             Text="{Binding SelectedFlow.NameRegex, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="文件名正则" />
+                                    <TextBlock Text="选择预设会自动填入，之后仍可编辑。" FontSize="9" Margin="2,3,0,0"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                    <TextBlock Text="扫描间隔（秒）" FontSize="10.5" Margin="1,0,0,4"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBox Style="{StaticResource MetaTextBox}"
+                                             Text="{Binding SelectedFlow.IntervalSeconds, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="扫描间隔" />
+                                </StackPanel>
+                            </Grid>
+                            <CheckBox Content="包含子文件夹中的文件" IsChecked="{Binding SelectedFlow.IncludeSubdirectories, Mode=TwoWay}"
+                                      FontSize="10.5" Margin="1,7,0,0"
+                                      ToolTip="开启后会扫描子文件夹；新文件夹会作为一个整体收入"
+                                      AutomationProperties.Name="包含子文件夹" />
+                        </StackPanel>
+
+                        <StackPanel Margin="0,8,0,0"
+                                    Visibility="{Binding SelectedFlow.TriggerType, Converter={StaticResource EnumVis}, ConverterParameter={x:Static models:FlowTriggerType.Container}}">
+                            <TextBlock Text="监控收纳盒" FontSize="10.5" Margin="1,0,0,4"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                            <ComboBox ItemsSource="{Binding Boxes}" SelectedValuePath="Id"
+                                      SelectedValue="{Binding SelectedFlow.ContainerId, Mode=TwoWay}" AutomationProperties.Name="监控收纳盒">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate><TextBlock Text="{Binding Name}" FontSize="11.5" /></DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <TextBlock Text="有新文件收进这个收纳盒时触发。" FontSize="10.5" Margin="1,5,0,0"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                        </StackPanel>
+
+                        <StackPanel Margin="0,8,0,0"
+                                    Visibility="{Binding SelectedFlow.TriggerType, Converter={StaticResource EnumVis}, ConverterParameter={x:Static models:FlowTriggerType.Schedule}}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="小时" FontSize="10.5" Margin="1,0,0,4"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBox Style="{StaticResource MetaTextBox}"
+                                             Text="{Binding SelectedFlow.ScheduleHour, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="定时小时" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="分钟" FontSize="10.5" Margin="1,0,0,4"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBox Style="{StaticResource MetaTextBox}"
+                                             Text="{Binding SelectedFlow.ScheduleMinute, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="定时分钟" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="每天的这个时刻运行一次。" FontSize="10.5" Margin="1,5,0,0"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                        </StackPanel>
+
+                        <Grid Margin="0,15,0,8">
+                            <TextBlock Text="执行节点" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            <Button Content="添加节点" Style="{StaticResource GhostButton}"
+                                    FontSize="10.5" Padding="9,4" HorizontalAlignment="Right"
+                                    Click="AddActionOnClick" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding SelectedFlow.Actions}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource ChipBrush}" BorderBrush="{DynamicResource SoftBorderBrush}"
+                                            BorderThickness="1" CornerRadius="10" Padding="10,9" Margin="0,0,0,7">
+                                        <StackPanel>
+                                            <Grid>
+                                                <ComboBox Width="180" HorizontalAlignment="Left"
+                                                          ItemsSource="{Binding DataContext.ActionTypeOptions, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                          SelectedValuePath="Value"
+                                                          SelectedValue="{Binding Type, Mode=TwoWay}"
+                                                          AutomationProperties.Name="节点类型">
+                                                    <ComboBox.ItemTemplate>
+                                                        <DataTemplate><TextBlock Text="{Binding Label}" FontSize="11" /></DataTemplate>
+                                                    </ComboBox.ItemTemplate>
+                                                </ComboBox>
+                                                <Button Content="&#xE711;" Style="{StaticResource IconButton}"
+                                                        Width="22" Height="22" FontSize="8" HorizontalAlignment="Right"
+                                                        ToolTip="删除节点" Click="RemoveActionOnClick" />
+                                            </Grid>
+
+                                            <StackPanel Margin="0,7,0,0"
+                                                        Visibility="{Binding Type, Converter={StaticResource EnumVis}, ConverterParameter={x:Static models:FlowActionType.MoveFile}}">
+                                                <TextBlock Text="源文件（留空使用触发文件）" FontSize="10" Margin="1,0,0,4"
+                                                           Foreground="{DynamicResource TextMutedBrush}" />
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBox Style="{StaticResource MetaTextBox}"
+                                                             Text="{Binding SourcePath, UpdateSourceTrigger=PropertyChanged}"
+                                                             AutomationProperties.Name="源文件" />
+                                                    <Button Grid.Column="1" Content="选择" Style="{StaticResource GhostButton}"
+                                                            FontSize="10.5" Padding="7,3" Margin="5,0,0,0"
+                                                            Click="BrowseSourceFileOnClick" />
+                                                </Grid>
+                                                <TextBlock Text="{Binding SourcePath, StringFormat=已选文件：{0}}"
+                                                           FontSize="9.5" Margin="2,4,0,0" TextWrapping="Wrap"
+                                                           ToolTip="{Binding SourcePath}"
+                                                           Foreground="{DynamicResource TextMutedBrush}"
+                                                           Visibility="{Binding SourcePath, Converter={StaticResource StringVis}}" />
+                                                <TextBlock Text="目标目录" FontSize="10" Margin="1,6,0,4"
+                                                           Foreground="{DynamicResource TextMutedBrush}" />
+                                                <TextBox Style="{StaticResource MetaTextBox}"
+                                                         Text="{Binding DestinationDirectory, UpdateSourceTrigger=PropertyChanged}"
+                                                         AutomationProperties.Name="目标目录" />
+                                                <TextBlock Text="或目标收纳盒" FontSize="10" Margin="1,6,0,4"
+                                                           Foreground="{DynamicResource TextMutedBrush}" />
+                                                <ComboBox ItemsSource="{Binding DataContext.Boxes, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                          SelectedValuePath="Id"
+                                                          SelectedValue="{Binding DestinationContainerId, Mode=TwoWay}">
+                                                    <ComboBox.ItemTemplate>
+                                                        <DataTemplate><TextBlock Text="{Binding Name}" FontSize="10.5" /></DataTemplate>
+                                                    </ComboBox.ItemTemplate>
+                                                </ComboBox>
+                                            </StackPanel>
+
+                                            <StackPanel Margin="0,7,0,0"
+                                                        Visibility="{Binding Type, Converter={StaticResource EnumVis}, ConverterParameter={x:Static models:FlowActionType.MapFile}}">
+                                                <TextBlock Text="源文件（留空使用触发文件）" FontSize="10" Margin="1,0,0,4"
+                                                           Foreground="{DynamicResource TextMutedBrush}" />
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBox Style="{StaticResource MetaTextBox}"
+                                                             Text="{Binding SourcePath, UpdateSourceTrigger=PropertyChanged}"
+                                                             AutomationProperties.Name="收入源文件" />
+                                                    <Button Grid.Column="1" Content="选择" Style="{StaticResource GhostButton}"
+                                                            FontSize="10.5" Padding="7,3" Margin="5,0,0,0"
+                                                            Click="BrowseSourceFileOnClick" />
+                                                </Grid>
+                                                <TextBlock Text="{Binding SourcePath, StringFormat=已选文件：{0}}"
+                                                           FontSize="9.5" Margin="2,4,0,0" TextWrapping="Wrap"
+                                                           ToolTip="{Binding SourcePath}"
+                                                           Foreground="{DynamicResource TextMutedBrush}"
+                                                           Visibility="{Binding SourcePath, Converter={StaticResource StringVis}}" />
+                                                <TextBlock Text="目标收纳盒" FontSize="10" Margin="1,6,0,4"
+                                                           Foreground="{DynamicResource TextMutedBrush}" />
+                                                <ComboBox ItemsSource="{Binding DataContext.Boxes, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                          SelectedValuePath="Id"
+                                                          SelectedValue="{Binding DestinationContainerId, Mode=TwoWay}">
+                                                    <ComboBox.ItemTemplate>
+                                                        <DataTemplate><TextBlock Text="{Binding Name}" FontSize="10.5" /></DataTemplate>
+                                                    </ComboBox.ItemTemplate>
+                                                </ComboBox>
+                                            </StackPanel>
+
+                                            <StackPanel Margin="0,7,0,0"
+                                                        Visibility="{Binding Type, Converter={StaticResource EnumVis}, ConverterParameter={x:Static models:FlowActionType.RegexRename}}">
+                                                <ComboBox ItemsSource="{Binding DataContext.RenamePresetOptions, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                          DisplayMemberPath="Label" SelectedIndex="0" FontSize="10"
+                                                          Margin="0,0,0,5"
+                                                          ToolTip="选择常用重命名预设，自动填入匹配正则和替换内容"
+                                                          AutomationProperties.Name="重命名预设"
+                                                          SelectionChanged="RenamePresetOnChanged" />
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="10" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <TextBlock Text="匹配正则" FontSize="10" Margin="1,0,0,4"
+                                                                   Foreground="{DynamicResource TextMutedBrush}" />
+                                                        <TextBox Style="{StaticResource MetaTextBox}"
+                                                                 Text="{Binding Pattern, UpdateSourceTrigger=PropertyChanged}"
+                                                                 AutomationProperties.Name="重命名匹配正则" />
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="2">
+                                                        <TextBlock Text="替换为" FontSize="10" Margin="1,0,0,4"
+                                                                   Foreground="{DynamicResource TextMutedBrush}" />
+                                                        <TextBox Style="{StaticResource MetaTextBox}"
+                                                                 Text="{Binding Replacement, UpdateSourceTrigger=PropertyChanged}"
+                                                                 AutomationProperties.Name="重命名替换为" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </StackPanel>
+
+                                            <StackPanel Margin="0,7,0,0"
+                                                        Visibility="{Binding Type, Converter={StaticResource EnumVis}, ConverterParameter={x:Static models:FlowActionType.ReadText}}">
+                                                <TextBlock Text="最多读取字符数" FontSize="10" Margin="1,0,0,4"
+                                                           Foreground="{DynamicResource TextMutedBrush}" />
+                                                <TextBox Style="{StaticResource MetaTextBox}"
+                                                         Text="{Binding MaximumBytes, UpdateSourceTrigger=PropertyChanged}"
+                                                         AutomationProperties.Name="最多读取字符数" />
+                                            </StackPanel>
+
+                                            <StackPanel Margin="0,7,0,0"
+                                                        Visibility="{Binding Type, Converter={StaticResource EnumVis}, ConverterParameter={x:Static models:FlowActionType.IfCondition}}">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="6" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <ComboBox ItemsSource="{Binding DataContext.ConditionFieldOptions, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                              SelectedValuePath="Value" SelectedValue="{Binding ConditionField, Mode=TwoWay}">
+                                                        <ComboBox.ItemTemplate>
+                                                            <DataTemplate><TextBlock Text="{Binding Label}" FontSize="10.5" /></DataTemplate>
+                                                        </ComboBox.ItemTemplate>
+                                                    </ComboBox>
+                                                    <ComboBox Grid.Column="2"
+                                                              ItemsSource="{Binding DataContext.ConditionOperationOptions, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                              SelectedValuePath="Value" SelectedValue="{Binding ConditionOperation, Mode=TwoWay}">
+                                                        <ComboBox.ItemTemplate>
+                                                            <DataTemplate><TextBlock Text="{Binding Label}" FontSize="10.5" /></DataTemplate>
+                                                        </ComboBox.ItemTemplate>
+                                                    </ComboBox>
+                                                </Grid>
+                                                <TextBox Style="{StaticResource MetaTextBox}" Margin="0,6,0,0"
+                                                         Tag="比较值" Text="{Binding ConditionValue, UpdateSourceTrigger=PropertyChanged}"
+                                                         AutomationProperties.Name="条件比较值" />
+                                            </StackPanel>
+
+                                            <StackPanel Margin="0,7,0,0"
+                                                        Visibility="{Binding Type, Converter={StaticResource EnumVis}, ConverterParameter={x:Static models:FlowActionType.ShowMessage}}">
+                                                <TextBox Style="{StaticResource MetaTextBox}"
+                                                         Tag="提示内容" Text="{Binding Message, UpdateSourceTrigger=PropertyChanged}"
+                                                         AutomationProperties.Name="提示内容" />
+                                            </StackPanel>
+
+                                            <StackPanel Margin="0,7,0,0"
+                                                        Visibility="{Binding Type, Converter={StaticResource EnumVis}, ConverterParameter={x:Static models:FlowActionType.CreateFileBox}}">
+                                                <TextBox Style="{StaticResource MetaTextBox}"
+                                                         Tag="新收纳盒名称" Text="{Binding BoxName, UpdateSourceTrigger=PropertyChanged}"
+                                                         AutomationProperties.Name="新收纳盒名称" />
+                                            </StackPanel>
+
+                                            <StackPanel Margin="0,7,0,0"
+                                                        Visibility="{Binding Type, Converter={StaticResource EnumVis}, ConverterParameter={x:Static models:FlowActionType.RenameFileBox}}">
+                                                <ComboBox ItemsSource="{Binding DataContext.Boxes, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                          SelectedValuePath="Id"
+                                                          SelectedValue="{Binding DestinationContainerId, Mode=TwoWay}">
+                                                    <ComboBox.ItemTemplate>
+                                                        <DataTemplate><TextBlock Text="{Binding Name}" FontSize="10.5" /></DataTemplate>
+                                                    </ComboBox.ItemTemplate>
+                                                </ComboBox>
+                                                <TextBox Style="{StaticResource MetaTextBox}" Margin="0,6,0,0"
+                                                         Tag="新名称" Text="{Binding Replacement, UpdateSourceTrigger=PropertyChanged}"
+                                                         AutomationProperties.Name="收纳盒新名称" />
+                                            </StackPanel>
+
+                                            <StackPanel Margin="0,7,0,0"
+                                                        Visibility="{Binding Type, Converter={StaticResource EnumVis}, ConverterParameter={x:Static models:FlowActionType.RunProgram}}">
+                                                <TextBlock Text="可执行文件" FontSize="10" Margin="1,0,0,4"
+                                                           Foreground="{DynamicResource TextMutedBrush}" />
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBox Style="{StaticResource MetaTextBox}"
+                                                             Text="{Binding Executable, UpdateSourceTrigger=PropertyChanged}"
+                                                             AutomationProperties.Name="可执行文件" />
+                                                    <Button Grid.Column="1" Content="选择" Style="{StaticResource GhostButton}"
+                                                            FontSize="10.5" Padding="7,3" Margin="5,0,0,0" Click="BrowseExecutableOnClick" />
+                                                </Grid>
+                                                <TextBlock Text="{Binding Executable, StringFormat=已选程序：{0}}"
+                                                           FontSize="9.5" Margin="2,4,0,0" TextWrapping="Wrap"
+                                                           ToolTip="{Binding Executable}"
+                                                           Foreground="{DynamicResource TextMutedBrush}"
+                                                           Visibility="{Binding Executable, Converter={StaticResource StringVis}}" />
+                                                <TextBox Style="{StaticResource MetaTextBox}" Margin="0,6,0,0"
+                                                         Tag="参数" Text="{Binding Arguments, UpdateSourceTrigger=PropertyChanged}"
+                                                         AutomationProperties.Name="程序参数" />
+                                                <TextBox Style="{StaticResource MetaTextBox}" Margin="0,6,0,0"
+                                                         Tag="工作目录" Text="{Binding WorkingDirectory, UpdateSourceTrigger=PropertyChanged}"
+                                                         AutomationProperties.Name="程序工作目录" />
+                                                <CheckBox Content="等待程序退出" IsChecked="{Binding WaitForExit, Mode=TwoWay}"
+                                                          FontSize="10.5" Margin="0,6,0,0" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Grid Grid.Row="2" Margin="0,10,0,0">
+                    <TextBlock Text="{Binding StatusText}" FontSize="10.5" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="目录监控按设置间隔扫描（默认 30 秒）；收纳盒监控实时触发。" FontSize="10"
+                               HorizontalAlignment="Right" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextMutedBrush}" />
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

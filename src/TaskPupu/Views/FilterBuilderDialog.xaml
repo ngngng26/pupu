@@ -1,0 +1,242 @@
+<Window x:Class="TaskPupu.Views.FilterBuilderDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="添加过滤器"
+        Icon="pack://application:,,,/Assets/app.ico"
+        Width="720"
+        Height="720"
+        MinWidth="660"
+        MinHeight="620"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Style="{StaticResource AppWindow}">
+    <Window.Resources>
+        <Style x:Key="FilterTabRadio" TargetType="RadioButton">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Padding" Value="16,6" />
+            <Setter Property="Margin" Value="4,0" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="TabBd" Background="Transparent" CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="TabBd" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="28,22,28,4">
+            <TextBlock x:Name="HeadingText" Text="添加过滤器" FontSize="22" FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextPrimaryBrush}" />
+            <TextBlock Text="用普通条件或自定义逻辑，组合出自己的任务视图。" FontSize="11.5" Margin="0,5,0,0"
+                       Foreground="{DynamicResource TextMutedBrush}" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,6">
+            <RadioButton x:Name="NormalTab" Content="普通" Style="{StaticResource FilterTabRadio}"
+                         GroupName="FilterMode" IsChecked="True" Checked="NormalTab_OnChecked" />
+            <RadioButton x:Name="AdvancedTab" Content="高级" Style="{StaticResource FilterTabRadio}"
+                         GroupName="FilterMode" Checked="AdvancedTab_OnChecked" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="28,2,28,10">
+            <Grid>
+                <StackPanel x:Name="NormalPanel">
+                    <TextBlock Text="名称" FontSize="10.5" Margin="1,0,0,5"
+                               Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBox x:Name="NormalNameBox" Style="{StaticResource MetaTextBox}"
+                             AutomationProperties.Name="过滤器名称" Tag="例如：本周重点" MaxLength="20" />
+
+                    <Grid Margin="0,15,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="76" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="清单" FontSize="12" VerticalAlignment="Center" />
+                        <ComboBox x:Name="ListCombo" Grid.Column="1" Height="34" Margin="0,0,0,9"
+                                  DisplayMemberPath="Label" SelectedValuePath="Value"
+                                  AutomationProperties.Name="过滤器清单" />
+                        <TextBlock Grid.Row="1" Text="标签" FontSize="12" VerticalAlignment="Center" />
+                        <ComboBox x:Name="TagCombo" Grid.Row="1" Grid.Column="1" Height="34" Margin="0,0,0,9"
+                                  DisplayMemberPath="Label" SelectedValuePath="Value"
+                                  AutomationProperties.Name="过滤器标签" />
+                        <TextBlock Grid.Row="2" Text="日期" FontSize="12" VerticalAlignment="Center" />
+                        <ComboBox x:Name="DateCombo" Grid.Row="2" Grid.Column="1" Height="34" Margin="0,0,0,9"
+                                  DisplayMemberPath="Label" SelectedValuePath="Value"
+                                  AutomationProperties.Name="过滤器日期" />
+                        <TextBlock Grid.Row="3" Text="优先级" FontSize="12" VerticalAlignment="Center" />
+                        <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,9">
+                            <RadioButton x:Name="PriorityAll" Content="所有" GroupName="PriorityMode" IsChecked="True" Margin="0,0,10,0" />
+                            <RadioButton x:Name="PriorityHigh" Content="高" GroupName="PriorityMode" Margin="0,0,10,0" />
+                            <RadioButton x:Name="PriorityMedium" Content="中" GroupName="PriorityMode" Margin="0,0,10,0" />
+                            <RadioButton x:Name="PriorityLow" Content="低" GroupName="PriorityMode" Margin="0,0,10,0" />
+                            <RadioButton x:Name="PriorityNone" Content="无" GroupName="PriorityMode" />
+                        </StackPanel>
+                        <TextBlock Grid.Row="4" Text="内容包含" FontSize="12" VerticalAlignment="Center" />
+                    </Grid>
+                    <TextBox x:Name="NormalContentBox" Style="{StaticResource MetaTextBox}" Margin="76,0,0,0"
+                             AutomationProperties.Name="过滤器内容" Tag="输入任务关键词" />
+
+                    <TextBlock Text="任务类型" FontSize="10.5" Margin="1,15,0,5"
+                               Foreground="{DynamicResource TextMutedBrush}" />
+                    <ComboBox x:Name="TypeCombo" Height="34"
+                              DisplayMemberPath="Label" SelectedValuePath="Value"
+                              AutomationProperties.Name="过滤器任务类型" />
+                </StackPanel>
+
+                <StackPanel x:Name="AdvancedPanel" Visibility="Collapsed">
+                    <TextBlock Text="名称" FontSize="10.5" Margin="1,0,0,5"
+                               Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBox x:Name="AdvancedNameBox" Style="{StaticResource MetaTextBox}"
+                             AutomationProperties.Name="高级过滤器名称" Tag="例如：工作 + 重点" MaxLength="20" />
+
+                    <TextBlock Text="筛选条件" FontSize="10.5" Margin="1,15,0,6"
+                               Foreground="{DynamicResource TextMutedBrush}" />
+                    <ItemsControl x:Name="ConditionList">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><StackPanel /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,0,0,7">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="118" />
+                                        <ColumnDefinition Width="122" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="100" />
+                                        <ColumnDefinition Width="28" />
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox ItemsSource="{Binding FieldOptions}" DisplayMemberPath="Label"
+                                              SelectedValuePath="Value" SelectedValue="{Binding Field, Mode=TwoWay}"
+                                              Height="30" Margin="0,0,6,0" />
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding OperatorOptions}"
+                                              DisplayMemberPath="Label" SelectedValuePath="Value"
+                                              SelectedValue="{Binding Operator, Mode=TwoWay}"
+                                              Height="30" Margin="0,0,6,0" />
+                                    <Grid Grid.Column="2" Margin="0,0,0,0">
+                                        <ComboBox ItemsSource="{Binding ValueOptions}"
+                                                  SelectedItem="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                  Height="30" Padding="7,3"
+                                                  Visibility="{Binding UseValueCombo, Converter={StaticResource BoolToVis}}" />
+                                        <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
+                                                 Style="{StaticResource MetaTextBox}" Height="30" Padding="7,4"
+                                                 Tag="{Binding ValueHint}"
+                                                 Visibility="{Binding UseValueCombo, Converter={StaticResource InverseBoolToVis}}" />
+                                        <TextBlock Text="选择值" FontSize="10.5" Margin="11,0,0,0"
+                                                   VerticalAlignment="Center" IsHitTestVisible="False"
+                                                   Foreground="{DynamicResource TextMutedBrush}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <MultiDataTrigger>
+                                                            <MultiDataTrigger.Conditions>
+                                                                <Condition Binding="{Binding UseValueCombo}" Value="True" />
+                                                                <Condition Binding="{Binding Value}" Value="" />
+                                                            </MultiDataTrigger.Conditions>
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </MultiDataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+                                    <Grid Grid.Column="3" Margin="6,0,0,0">
+                                        <ComboBox ItemsSource="{Binding Value2Options}"
+                                                  SelectedItem="{Binding Value2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                  Height="30" Padding="7,3"
+                                                  Visibility="{Binding ShowValue2, Converter={StaticResource BoolToVis}}" />
+                                        <TextBlock Text="结束值" FontSize="10.5" Margin="11,0,0,0"
+                                                   VerticalAlignment="Center" IsHitTestVisible="False"
+                                                   Foreground="{DynamicResource TextMutedBrush}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <MultiDataTrigger>
+                                                            <MultiDataTrigger.Conditions>
+                                                                <Condition Binding="{Binding ShowValue2}" Value="True" />
+                                                                <Condition Binding="{Binding Value2}" Value="" />
+                                                            </MultiDataTrigger.Conditions>
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </MultiDataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+                                    <Button Grid.Column="4" Content="&#xE711;" Style="{StaticResource IconButton}"
+                                            Width="24" Height="24" Margin="4,0,0,0" FontSize="9"
+                                            Tag="{Binding}" Click="RemoveConditionOnClick" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <Button Content="+ 更多条件" Style="{StaticResource GhostButton}"
+                                FontSize="10.5" Padding="8,4" Click="AddConditionOnClick" />
+                        <ComboBox x:Name="LogicCombo" Width="122" Height="30" Margin="12,0,0,0"
+                                  AutomationProperties.Name="过滤器逻辑">
+                            <ComboBoxItem Content="满足所有条件" Tag="All" IsSelected="True" />
+                            <ComboBoxItem Content="满足任一条件" Tag="Any" />
+                        </ComboBox>
+                    </StackPanel>
+                    <TextBlock Text="规则示例：清单 = 工作，且标签包含 重点；也可选择“满足任一条件”。"
+                               FontSize="10.5" Margin="1,13,0,0" TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextMutedBrush}" />
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <Grid Grid.Row="3" Margin="28,8,28,22">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="DeleteButton" Content="删除" Style="{StaticResource GhostButton}"
+                        FontSize="11" Padding="4,4" Margin="0,0,8,0" Visibility="Collapsed"
+                        Foreground="{DynamicResource DangerBrush}" Click="DeleteOnClick" />
+                <Button Content="预览" Style="{StaticResource GhostButton}" FontSize="11"
+                        Padding="4,4" Click="PreviewOnClick" />
+                <TextBlock x:Name="PreviewText" FontSize="10.5" Margin="10,0,0,0" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+            </StackPanel>
+            <Button Grid.Column="2" Content="保存" Style="{StaticResource PrimaryButton}"
+                    MinWidth="96" AutomationProperties.Name="保存过滤器" Click="SaveOnClick" />
+            <Button Grid.Column="4" Content="取消" Style="{StaticResource SecondaryButton}"
+                    MinWidth="84" AutomationProperties.Name="取消过滤器" Click="CancelOnClick" />
+        </Grid>
+    </Grid>
+</Window>

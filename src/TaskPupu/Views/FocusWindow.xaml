@@ -1,0 +1,378 @@
+<Window x:Class="TaskPupu.Views.FocusWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="番茄专注 · 任务噗噗"
+        Width="1180" Height="780"
+        MinWidth="960" MinHeight="620"
+        WindowStartupLocation="CenterOwner"
+        Style="{StaticResource AppWindow}"
+        Closing="Window_OnClosing">
+    <Window.Resources>
+        <Style x:Key="FocusModeTab" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="TabSurface" Background="Transparent" CornerRadius="9" Padding="20,7">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="TabSurface" Property="Background" Value="{DynamicResource PanelBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="FocusStatCard" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource ChipBrush}" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="12,9" />
+            <Setter Property="Margin" Value="0,0,8,8" />
+        </Style>
+    </Window.Resources>
+
+    <Grid Background="{DynamicResource MainBackgroundBrush}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition x:Name="RightColumn" Width="380" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="{DynamicResource PanelBrush}" Margin="16"
+                BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="16">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid x:Name="HeaderGrid" Margin="22,18,22,0">
+                    <StackPanel>
+                        <TextBlock Text="番茄专注" FontSize="22" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="把注意力留给眼前这一件事。" FontSize="10.5" Margin="0,4,0,0"
+                                   Foreground="{DynamicResource TextMutedBrush}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Top">
+                        <Border Background="{DynamicResource ChipBrush}" CornerRadius="11" Padding="3">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="PomodoroTab" Style="{StaticResource FocusModeTab}"
+                                             Content="番茄计时" GroupName="FocusMode" IsChecked="True"
+                                             Checked="PomodoroTab_OnChecked" />
+                                <RadioButton x:Name="StopwatchTab" Style="{StaticResource FocusModeTab}"
+                                             Content="正计时" GroupName="FocusMode"
+                                             Checked="StopwatchTab_OnChecked" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                        <Button Content="&#xE710;" Style="{StaticResource IconButton}"
+                                Width="30" Height="30" FontSize="12" Margin="0,0,4,0"
+                                FontFamily="{StaticResource IconFont}"
+                                ToolTip="选择本次专注的任务"
+                                AutomationProperties.Name="选择专注任务"
+                                Click="PickTaskOnClick" />
+                        <Button x:Name="MoreButton" Content="&#xE712;" Style="{StaticResource IconButton}"
+                                Width="30" Height="30" FontSize="12"
+                                ToolTip="更多专注操作"
+                                AutomationProperties.Name="更多专注操作"
+                                Click="MoreOnClick">
+                            <Button.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="沉浸模式" Click="ImmersiveOnClick" />
+                                    <MenuItem Header="Mini 模式" Click="ToggleMiniOnClick" />
+                                    <MenuItem Header="统计" Click="ToggleStatsOnClick" />
+                                    <MenuItem Header="专注设置" Click="OpenFocusSettingsPanelOnClick" />
+                                </ContextMenu>
+                            </Button.ContextMenu>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <Grid Grid.Row="1">
+                    <Button x:Name="ImmersiveExitButton" Content="退出沉浸" Style="{StaticResource GhostButton}"
+                            HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,18,0"
+                            FontSize="10" Padding="9,4" Visibility="Collapsed"
+                            Click="ExitImmersiveOnClick" />
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Button Content="{Binding FocusTargetLabel}" Style="{StaticResource GhostButton}"
+                                HorizontalAlignment="Center" FontSize="11" Padding="10,4"
+                                ToolTip="选择本次专注关联的任务"
+                                AutomationProperties.Name="选择专注任务"
+                                Click="PickTaskOnClick" />
+                        <Grid Width="344" Height="344" Margin="0,8,0,0">
+                            <Ellipse Stroke="{DynamicResource AppBorderBrush}" StrokeThickness="1.2"
+                                     Fill="{DynamicResource PanelBrush}" />
+                            <Ellipse Stroke="{DynamicResource AccentSoftBrush}" StrokeThickness="8"
+                                     Margin="7" Opacity="0.55" />
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding TimerText}" FontSize="62" FontWeight="Light"
+                                           HorizontalAlignment="Center"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <TextBlock Text="{Binding StateText}" FontSize="11" Margin="0,8,0,0"
+                                           HorizontalAlignment="Center"
+                                           Foreground="{DynamicResource TextMutedBrush}" />
+                                <TextBlock Text="{Binding FocusTaskText}" FontSize="10" Margin="0,5,0,0"
+                                           HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                           MaxWidth="240"
+                                           Foreground="{DynamicResource TextMutedBrush}" />
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,18,0,0">
+                            <Button Content="{Binding StartButtonText}" Style="{StaticResource PrimaryButton}"
+                                    Width="156" Height="44" FontSize="13"
+                                    Click="StartPauseOnClick" />
+                            <Button Content="结束" Style="{StaticResource GhostButton}"
+                                    Width="74" Height="44" Margin="8,0,0,0"
+                                    Click="StopOnClick" />
+                            <Button Content="&#xE72C;" Style="{StaticResource IconButton}"
+                                    Width="44" Height="44" Margin="8,0,0,0"
+                                    ToolTip="重置" AutomationProperties.Name="重置番茄钟"
+                                    Click="ResetOnClick" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Grid.Row="2" Margin="22,0,22,16">
+                    <TextBlock Text="{Binding StatusText}" FontSize="10" HorizontalAlignment="Center"
+                               Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border x:Name="StatsPanel" Grid.Column="1" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource AppBorderBrush}"
+                BorderThickness="1" CornerRadius="16" Margin="0,16,16,16" Padding="16">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="概览" FontSize="15" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}" Margin="2,0,0,10" />
+                    <UniformGrid Columns="2">
+                        <Border Style="{StaticResource FocusStatCard}">
+                            <StackPanel>
+                                <TextBlock Text="今日番茄" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" />
+                                <TextBlock Text="{Binding TodayPomodoroText}" FontSize="24" FontWeight="SemiBold"
+                                           Margin="0,3,0,0" Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource FocusStatCard}">
+                            <StackPanel>
+                                <TextBlock Text="今日专注时长" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" />
+                                <TextBlock Text="{Binding TodayDurationText}" FontSize="24" FontWeight="SemiBold"
+                                           Margin="0,3,0,0" Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource FocusStatCard}">
+                            <StackPanel>
+                                <TextBlock Text="总番茄" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" />
+                                <TextBlock Text="{Binding TotalPomodoroText}" FontSize="24" FontWeight="SemiBold"
+                                           Margin="0,3,0,0" Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource FocusStatCard}">
+                            <StackPanel>
+                                <TextBlock Text="总专注时长" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" />
+                                <TextBlock Text="{Binding TotalDurationText}" FontSize="24" FontWeight="SemiBold"
+                                           Margin="0,3,0,0" Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+
+                    <Grid Margin="2,12,2,8">
+                        <TextBlock Text="专注记录" FontSize="14" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Content="管理" Style="{StaticResource GhostButton}"
+                                    FontSize="9.5" Padding="7,3" Click="ManageOnClick" />
+                            <Button Content="全选" Style="{StaticResource GhostButton}"
+                                    FontSize="9.5" Padding="7,3" Margin="4,0,0,0"
+                                    Visibility="{Binding IsManaging, Converter={StaticResource BoolToVis}}"
+                                    Click="SelectAllOnClick" />
+                            <Button Content="删除选中" Style="{StaticResource GhostButton}"
+                                    FontSize="9.5" Padding="7,3" Margin="4,0,0,0"
+                                    Foreground="{DynamicResource DangerBrush}"
+                                    Visibility="{Binding IsManaging, Converter={StaticResource BoolToVis}}"
+                                    Click="DeleteSelectedOnClick" />
+                        </StackPanel>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Groups}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,12">
+                                    <TextBlock Text="{Binding DateLabel}" FontSize="10.5" FontWeight="SemiBold"
+                                               Margin="2,0,0,5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <ItemsControl ItemsSource="{Binding Sessions}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="2,0,0,6">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                              Margin="0,0,6,0" VerticalAlignment="Top"
+                                                              Visibility="{Binding DataContext.IsManaging, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}" />
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock Text="{Binding TimeRange}" FontSize="10.5"
+                                                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                        <TextBlock Text="{Binding TaskLabel}" FontSize="9"
+                                                                   Margin="0,2,0,0" TextTrimming="CharacterEllipsis"
+                                                                   Foreground="{DynamicResource TextMutedBrush}" />
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="2" Text="{Binding DurationLabel}"
+                                                               FontSize="10" VerticalAlignment="Top"
+                                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="还没有专注记录。完成一次番茄或正计时后会出现在这里。"
+                               FontSize="10" Margin="2,8,0,0" TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               Visibility="{Binding HasNoSessions, Converter={StaticResource BoolToVis}}" />
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <Border x:Name="FocusSettingsPanel" Grid.Column="1" Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="16"
+                Margin="0,16,16,16" Padding="16" Visibility="Collapsed">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <Grid Margin="2,0,2,8">
+                        <StackPanel>
+                            <TextBlock Text="专注设置" FontSize="15" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <TextBlock Text="当前番茄钟会立即使用这些设置。" FontSize="9.5" Margin="0,3,0,0"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                        </StackPanel>
+                        <Button Content="&#xE711;" Style="{StaticResource IconButton}"
+                                Width="26" Height="26" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                ToolTip="关闭设置" AutomationProperties.Name="关闭专注设置"
+                                Click="CloseFocusSettingsPanelOnClick" />
+                    </Grid>
+
+                    <TextBlock Text="计时选项" FontSize="10.5" FontWeight="SemiBold" Margin="2,4,0,5"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="6" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="番茄时长（分钟）" FontSize="9.5" Margin="1,0,0,3"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBox Style="{StaticResource MetaTextBox}"
+                                     Text="{Binding Settings.FocusMinutes, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="番茄时长" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="短休息（分钟）" FontSize="9.5" Margin="1,0,0,3"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBox Style="{StaticResource MetaTextBox}"
+                                     Text="{Binding Settings.FocusShortBreakMinutes, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="短休息时长" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="2">
+                            <TextBlock Text="长休息（分钟）" FontSize="9.5" Margin="1,0,0,3"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBox Style="{StaticResource MetaTextBox}"
+                                     Text="{Binding Settings.FocusLongBreakMinutes, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="长休息时长" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="2" Grid.Column="2">
+                            <TextBlock Text="长休息间隔" FontSize="9.5" Margin="1,0,0,3"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBox Style="{StaticResource MetaTextBox}"
+                                     Text="{Binding Settings.FocusLongBreakInterval, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="长休息间隔" />
+                        </StackPanel>
+                    </Grid>
+                    <CheckBox Content="自动开始下个番茄" IsChecked="{Binding Settings.FocusAutoStartNext, Mode=TwoWay}"
+                              FontSize="10.5" Margin="1,8,0,0" />
+                    <CheckBox Content="自动休息" IsChecked="{Binding Settings.FocusAutoStartBreak, Mode=TwoWay}"
+                              FontSize="10.5" Margin="1,5,0,0" />
+                    <CheckBox Content="播放完成提示音" IsChecked="{Binding Settings.FocusSoundEnabled, Mode=TwoWay}"
+                              FontSize="10.5" Margin="1,5,0,0" />
+
+                    <TextBlock Text="提示音模板" FontSize="10.5" FontWeight="SemiBold" Margin="2,12,0,5"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock Text="番茄结束" FontSize="9.5" Margin="1,0,0,3"
+                               Foreground="{DynamicResource TextMutedBrush}" />
+                    <ComboBox ItemsSource="{Binding Settings.ReminderProfiles}" SelectedValuePath="Id"
+                              SelectedValue="{Binding Settings.FocusEndReminderProfileId, Mode=TwoWay}"
+                              AutomationProperties.Name="番茄结束铃声">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate><TextBlock Text="{Binding DisplayName}" FontSize="10.5" /></DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBlock Text="休息结束" FontSize="9.5" Margin="1,6,0,3"
+                               Foreground="{DynamicResource TextMutedBrush}" />
+                    <ComboBox ItemsSource="{Binding Settings.ReminderProfiles}" SelectedValuePath="Id"
+                              SelectedValue="{Binding Settings.FocusBreakReminderProfileId, Mode=TwoWay}"
+                              AutomationProperties.Name="休息结束铃声">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate><TextBlock Text="{Binding DisplayName}" FontSize="10.5" /></DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <TextBlock Text="Mini 模式" FontSize="10.5" FontWeight="SemiBold" Margin="2,12,0,5"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <ListBox SelectedIndex="{Binding Settings.FocusMiniStyle, Mode=TwoWay}"
+                             Background="Transparent" BorderThickness="0"
+                             AutomationProperties.Name="Mini 模式样式">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBoxItem Content="卡片" Padding="12,5" Margin="0,0,5,0" />
+                        <ListBoxItem Content="圆环" Padding="12,5" Margin="0,0,5,0" />
+                        <ListBoxItem Content="极简" Padding="12,5" />
+                    </ListBox>
+                    <Grid Margin="0,6,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="主题" FontSize="9.5" Margin="1,0,0,3"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                            <ComboBox SelectedIndex="{Binding Settings.FocusMiniTheme, Mode=TwoWay}"
+                                      AutomationProperties.Name="Mini 主题">
+                                <ComboBoxItem Content="浅色" />
+                                <ComboBoxItem Content="深色" />
+                                <ComboBoxItem Content="跟随软件" />
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="不透明度" FontSize="9.5" Margin="1,0,0,3"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                            <Slider Minimum="0.35" Maximum="1" Value="{Binding Settings.FocusMiniOpacity, Mode=TwoWay}"
+                                    TickFrequency="0.05" IsSnapToTickEnabled="True" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Grid>
+                    <CheckBox Content="专注时自动开启 Mini 窗口" IsChecked="{Binding Settings.FocusMiniAutoOpen, Mode=TwoWay}"
+                              FontSize="10.5" Margin="1,7,0,0" />
+                    <TextBlock Text="全局快捷键：Ctrl+Alt+P" FontSize="9.5" Margin="1,7,0,0"
+                               Foreground="{DynamicResource TextMutedBrush}" />
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</Window>
