@@ -1,1 +1,27 @@
-IyDku7vliqHlmZflmZcgwrcgcHVwdQoK5b2T5YmN54mI5pys77yaKiowLjI2LjEwLjI2KioKCiMjIOS4i+i9vQoKLSBb5Lu75Yqh5ZmX5ZmXLTAuMjYuMTAuMjYuemlwXSglRTQlQkIlQkIlRTUlOEElQTElRTUlOTklOTclRTUlOTklOTctMC4yNi4xMC4yNi56aXApCi0g6Kej5Y6L5ZCO6L+Q6KGMIGDku7vliqHlmZflmZcuZXhlYO+8jOaVsOaNruWSjOWkh+S7vemDveS/neWtmOWcqOacrOacuu+8jOS4jemcgOimgeiBlOe9keOAggoKIyMg5pys5qyh5pu05pawCgotIOaUtue6s+ebkue9keagvOaUueS4uuaMieihjOiZmuaLn+WMlu+8jOWPqua4suafk+WPr+ingeWNoeeJh++8mzQwMCDlvKDlm77niYfnmoTmlLbnurPnm5LpppbmrKHmiZPlvIDnuqYgMC45IOenku+8jOWGjeasoeaJk+W8gOe6piAwLjMg56eS44CCCi0g56qX5Y+j5YWI5pi+56S677yM5YaN5Zyo5ZCO5Y+w5Yqg6L295paH5Lu25YiX6KGo5ZKM57yp55Wl5Zu+77yb57y65aSx55qE6ZO+5o6l5Zu+54mH5pS55Li65ZCO5Y+w5qOA5p+l77yM5LiN6Zi75aGe5omT5byA44CCCi0g5bem5L6n5pCc57Si5pSv5oyB5oyJ5pS257qz55uS5paH5Lu255qE5ZCN56ew5ZKM57G75Z6L5pCc57Si77yM5bm25paw5aKe5Zu+54mH44CB5paH5qGj44CB6Z+z6aKR44CB6KeG6aKR44CB5Y6L57yp5YyF44CB5paH5Lu25aS55ZKM5YW25LuW57G75Z6L562b6YCJ44CCCi0g5Y+q6YCJ5oup5paH5Lu257G75Z6L44CB5LiN6L6T5YWl5YWz6ZSu6K+N5pe277yM5Lya55u05o6l5YiX5Ye66K+l57G75Z6L5LiL55qE5YWo6YOo5paH5Lu244CCCi0g5pS257qz55uS56qX5Y+j5YaF55qE5pCc57Si5qGG5Lmf5pSv5oyB6L6T5YWl4oCc5Zu+54mH4oCd4oCc5paH5qGj4oCd562J57G75Z6L6K+N44CCCi0g5pCc57Si44CB5Lu75Yqh44CB56yU6K6w44CB5pel5Y6G44CB5Zub6LGh6ZmQ44CB55Wq6IyE5LiT5rOo5ZKM5YaF572u5pWZ56iL562J5Yqf6IO95L+d5oyB5Y+v55So44CCCgojIyDljoblj7LniYjmnKwKCi0gW+S7u+WKoeWZl+WZly0yLjkuMi56aXBdKCVFNCVCQiVCQiVFNSU4QSVBMSVFNSU5OSU5NyVFNSU5OSU5Ny0yLjkuMi56aXApCgojIyDor7TmmI4KCi0g6YCC55So57O757uf77yaV2luZG93cyAxMCAvIDExCi0g5pWw5o2u55uu5b2V77ya56iL5bqP5ZCM57qn55qEIGBUYXNrUHVwdURhdGFg77yI6aaW5qyh6L+Q6KGM6Ieq5Yqo5Yib5bu677yJCi0g5Y2H57qn5YmN5bu66K6u5Zyo56iL5bqP5YaF5YGa5LiA5qyh5a6M5pW05aSH5Lu9Cg==
+# 任务噗噗 · pupu
+
+当前版本：**0.26.10.26**
+
+## 下载
+
+- [TaskPupu-0.26.10.26.zip](TaskPupu-0.26.10.26.zip)
+- 解压后运行 `任务噗噗.exe`，数据和备份都保存在本机，不需要联网。
+
+## 本次更新
+
+- 收纳盒网格改为按行虚拟化，只渲染可见卡片；400 张图片的收纳盒首次打开约 0.9 秒，再次打开约 0.3 秒。
+- 窗口先显示，再在后台加载文件列表和缩略图；缺失的链接图片改为后台检查，不阻塞打开。
+- 左侧搜索支持按收纳盒文件的名称和类型搜索，并新增图片、文档、音频、视频、压缩包、文件夹和其他类型筛选。
+- 只选择文件类型、不输入关键词时，会直接列出该类型下的全部文件。
+- 收纳盒窗口内的搜索框也支持输入“图片”“文档”等类型词。
+- 搜索、任务、笔记、日历、四象限、番茄专注和内置教程等功能保持可用。
+
+## 历史版本
+
+- [任务噗噗-2.9.2.zip](%E4%BB%BB%E5%8A%A1%E5%99%97%E5%99%97-2.9.2.zip)
+
+## 说明
+
+- 适用系统：Windows 10 / 11
+- 数据目录：程序同级的 `TaskPupuData`（首次运行自动创建）
+- 升级前建议在程序内做一次完整备份
