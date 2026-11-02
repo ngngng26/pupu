@@ -1,0 +1,376 @@
+<Window x:Class="TaskPupu.Views.TutorialWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="使用教程 · 任务噗噗"
+        Width="1040" Height="760"
+        MinWidth="760" MinHeight="560"
+        WindowStartupLocation="CenterOwner"
+        Style="{StaticResource AppWindow}">
+    <Window.Resources>
+        <Style x:Key="TutorialCard" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource ChipBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SoftBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="14,12" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+        <Style x:Key="TutorialStep" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,3,0,3" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        </Style>
+        <Style x:Key="FlowCard" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="10,8" />
+        </Style>
+        <Style x:Key="FlowArrow" TargetType="TextBlock">
+            <Setter Property="Text" Value="→" />
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="6,0,6,0" />
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid Margin="2,0,2,12">
+            <StackPanel>
+                <TextBlock Text="使用教程" FontSize="24" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                <TextBlock Text="文件收纳盒与自动整理：从收集、归类到自动化。" FontSize="10.5" Margin="0,4,0,0"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <Button Content="打开收纳盒" Style="{StaticResource GhostButton}"
+                        FontSize="10.5" Padding="9,4" Margin="0,0,6,0" Click="OpenBoxesOnClick" />
+                <Button Content="打开自动整理" Style="{StaticResource GhostButton}"
+                        FontSize="10.5" Padding="9,4" Margin="0,0,6,0" Click="OpenFlowsOnClick" />
+                <Button Content="完整功能教程" Style="{StaticResource GhostButton}"
+                        FontSize="10.5" Padding="9,4" Margin="0,0,6,0" Click="OpenFullGuideOnClick" />
+                <Button Content="关闭" Style="{StaticResource SecondaryButton}"
+                        FontSize="10.5" Padding="12,4" Click="CloseOnClick" />
+            </StackPanel>
+        </Grid>
+
+        <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0">
+            <TabItem Header="文件收纳盒">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,10,4,4">
+                    <StackPanel>
+                        <TextBlock Text="收纳盒是什么" FontSize="16" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Style="{StaticResource TutorialStep}" Margin="0,5,0,8"
+                                   Text="收纳盒是一个由任务噗噗管理的文件抽屉。你可以把文件复制进来、链接原文件，或让自动整理把文件送进来。它和任务附件可以双向复制，但两边各自保留自己的引用。" />
+
+                        <Grid Margin="0,2,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource FlowCard}">
+                                <StackPanel>
+                                    <TextBlock Text="1  收集" FontSize="11" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource AccentBrush}" />
+                                    <TextBlock Text="添加 / 链接" FontSize="9.5" Margin="0,3,0,0"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <TextBlock Text="同步来源" FontSize="9.5" Margin="0,2,0,0"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Grid.Column="1" Style="{StaticResource FlowArrow}" />
+                            <Border Grid.Column="2" Style="{StaticResource FlowCard}">
+                                <StackPanel>
+                                    <TextBlock Text="2  整理" FontSize="11" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource AccentBrush}" />
+                                    <TextBlock Text="搜索 / 排序" FontSize="9.5" Margin="0,3,0,0"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <TextBlock Text="合并视图" FontSize="9.5" Margin="0,2,0,0"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Grid.Column="3" Style="{StaticResource FlowArrow}" />
+                            <Border Grid.Column="4" Style="{StaticResource FlowCard}">
+                                <StackPanel>
+                                    <TextBlock Text="3  使用" FontSize="11" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource AccentBrush}" />
+                                    <TextBlock Text="图片预览" FontSize="9.5" Margin="0,3,0,0"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <TextBlock Text="送到任务附件" FontSize="9.5" Margin="0,2,0,0"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Grid.Column="5" Style="{StaticResource FlowArrow}" />
+                            <Border Grid.Column="6" Style="{StaticResource FlowCard}">
+                                <StackPanel>
+                                    <TextBlock Text="4  自动整理" FontSize="11" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource AccentBrush}" />
+                                    <TextBlock Text="触发 / 条件" FontSize="9.5" Margin="0,3,0,0"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <TextBlock Text="动作节点" FontSize="9.5" Margin="0,2,0,0"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <TextBlock Text="五分钟上手" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,6"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <Border Style="{StaticResource TutorialCard}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="1. 打开左侧图标栏的“文件收纳盒”，新建一个盒子，例如“项目资料”。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="2. 点击“添加文件”把文件复制进盒子；点击“链接文件”只保存原文件位置，不复制。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="3. 给常用盒子设置“来源文件夹”，之后点击“同步来源”就能把新增文件收进来。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="4. 卡片视图适合看图，列表视图适合看名字和大小；图片会显示缩略图，双击可以预览大图。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="5. 右键文件可以打开、定位、重命名显示名、添加到任务附件，或从盒子移除。" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="常用操作" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,6"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <Border Style="{StaticResource TutorialCard}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="• 添加文件：把文件或文件夹复制到收纳盒自己的目录，原文件可以之后删除。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="• 链接文件：收纳盒只记录路径，原文件移动或删除后会失效。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="• 同步来源：只复制来源文件夹中还没收过的文件，适合固定的资料目录。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="• 合并视图：在左侧多选几个盒子，可以把它们的文件放在同一个视图里查看。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="• 添加到任务附件：把盒子里的文件复制到某个任务的附件区，任务和盒子可分别管理。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="• 图片预览：PNG、JPG、GIF、BMP、TIFF 会显示缩略图，双击打开内置大图预览。" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="基础示例：整理下载目录" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,6"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <Border Style="{StaticResource TutorialCard}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="目标：把下载目录里新增的图片统一收进“示例 · 图片收集”盒子，不删除原文件。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="步骤：新建盒子 → 打开自动整理 → 新建流程 → 触发方式选“目录监控” → 选择下载目录 → 监控事件选“新增” → 名称正则填 \.(png|jpe?g|gif|bmp|tiff)$ → 添加“收入收纳盒”节点 → 选择这个盒子 → 保存并启用。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="提示：先不要启用，用“运行”按钮确认路径和目标盒子；确认后再启用，避免误收文件。" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="自动整理">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,10,4,4">
+                    <StackPanel>
+                        <TextBlock Text="自动整理是什么" FontSize="16" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Style="{StaticResource TutorialStep}" Margin="0,5,0,8"
+                                   Text="自动整理由“触发方式 + 条件 + 动作节点”组成。满足触发条件后，会从第一个节点开始执行，遇到失败或条件不满足时停止。所有流程都可以先禁用，确认后再启用。" />
+
+                        <TextBlock Text="四种触发方式" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,6"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <Border Style="{StaticResource TutorialCard}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="手动触发：自己点击“运行”，适合先测试动作链。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="目录监控：每 30 秒扫描一次目录，可包含子文件夹；新文件夹会作为一个整体收入。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="收纳盒监控：当指定收纳盒收到新文件时运行，适合做二次归档。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="定时触发：每天在指定小时和分钟运行一次，适合提醒、汇总和例行整理。" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="常用动作节点" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,6"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <Border Style="{StaticResource TutorialCard}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="收入收纳盒：把当前文件复制到目标盒子，原文件保留。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="移动文件：把文件移到目录或收纳盒，原位置不再保留。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="条件判断：按文件名、扩展名、路径、文本或存在性决定是否继续。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="正则重命名、读取文本、显示提示、新建/重命名收纳盒、运行程序。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="节点按从上到下的顺序执行；可以在节点之间插入条件判断。" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="安全建议" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,6"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <Border Style="{StaticResource TutorialCard}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="先在测试文件夹上创建流程，确认路径和正则，再改为真实目录。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="“移动文件”会改变原文件位置；不确定时优先用“收入收纳盒”。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="运行程序和正则重命名影响较大，建议先禁用流程，单独测试一个样本。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="流程运行结果会记录在流程列表的“上次运行”里，失败时先看这里的提示。" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="基础示例">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,10,4,4">
+                    <StackPanel>
+                        <TextBlock Text="示例一：下载图片自动收入收纳盒" FontSize="15" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <Grid Margin="0,6,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource FlowCard}">
+                                <StackPanel>
+                                    <TextBlock Text="下载目录" FontSize="11" FontWeight="SemiBold" />
+                                    <TextBlock Text="监控新增文件" FontSize="9.5" Margin="0,3,0,0"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Grid.Column="1" Style="{StaticResource FlowArrow}" />
+                            <Border Grid.Column="2" Style="{StaticResource FlowCard}">
+                                <StackPanel>
+                                    <TextBlock Text="图片扩展名" FontSize="11" FontWeight="SemiBold" />
+                                    <TextBlock Text="png / jpg / gif …" FontSize="9.5" Margin="0,3,0,0"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Grid.Column="3" Style="{StaticResource FlowArrow}" />
+                            <Border Grid.Column="4" Style="{StaticResource FlowCard}">
+                                <StackPanel>
+                                    <TextBlock Text="图片收集" FontSize="11" FontWeight="SemiBold" />
+                                    <TextBlock Text="收入收纳盒" FontSize="9.5" Margin="0,3,0,0"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <Border Style="{StaticResource TutorialCard}" Margin="0,6,0,10">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="触发：目录监控，目录选“下载”，事件选“新增”，名称正则 \.(png|jpe?g|gif|bmp|tiff)$。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="动作：收入收纳盒 → 选择“示例 · 图片收集”。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="效果：之后下载的新图片会被复制到盒子，原图仍在下载目录。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="注意：一键示例使用独立示例目录，里面会准备好一张示例图片；运行示例流程即可看到成功结果。实际使用时把目录改成自己的下载目录。" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="示例二：每天固定时间提醒整理" FontSize="15" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <Grid Margin="0,6,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource FlowCard}">
+                                <StackPanel>
+                                    <TextBlock Text="每天 18:00" FontSize="11" FontWeight="SemiBold" />
+                                    <TextBlock Text="定时触发" FontSize="9.5" Margin="0,3,0,0"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Grid.Column="1" Style="{StaticResource FlowArrow}" />
+                            <Border Grid.Column="2" Style="{StaticResource FlowCard}">
+                                <StackPanel>
+                                    <TextBlock Text="显示提示" FontSize="11" FontWeight="SemiBold" />
+                                    <TextBlock Text="提醒整理文件" FontSize="9.5" Margin="0,3,0,0"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Grid.Column="3" Style="{StaticResource FlowArrow}" />
+                            <Border Grid.Column="4" Style="{StaticResource FlowCard}">
+                                <StackPanel>
+                                    <TextBlock Text="人工整理" FontSize="11" FontWeight="SemiBold" />
+                                    <TextBlock Text="不自动移动文件" FontSize="9.5" Margin="0,3,0,0"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <Border Style="{StaticResource TutorialCard}" Margin="0,6,0,10">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="触发：定时触发，每天 18:00。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="动作：显示提示 → “该整理今天的文件了：把下载目录里的资料收进收纳盒。”" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="效果：到点弹出提示；不会自动移动任何文件，适合先养成整理习惯。" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="示例三：把会议资料送到项目盒子" FontSize="15" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <Grid Margin="0,6,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource FlowCard}">
+                                <StackPanel>
+                                    <TextBlock Text="会议资料" FontSize="11" FontWeight="SemiBold" />
+                                    <TextBlock Text="目录监控" FontSize="9.5" Margin="0,3,0,0"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Grid.Column="1" Style="{StaticResource FlowArrow}" />
+                            <Border Grid.Column="2" Style="{StaticResource FlowCard}">
+                                <StackPanel>
+                                    <TextBlock Text="文档扩展名" FontSize="11" FontWeight="SemiBold" />
+                                    <TextBlock Text="pdf / docx / pptx" FontSize="9.5" Margin="0,3,0,0"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Grid.Column="3" Style="{StaticResource FlowArrow}" />
+                            <Border Grid.Column="4" Style="{StaticResource FlowCard}">
+                                <StackPanel>
+                                    <TextBlock Text="项目资料" FontSize="11" FontWeight="SemiBold" />
+                                    <TextBlock Text="收入收纳盒" FontSize="9.5" Margin="0,3,0,0"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <Border Style="{StaticResource TutorialCard}" Margin="0,6,0,10">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="触发：目录监控，目录选“会议资料”，名称正则 .*\.(pdf|docx|pptx)$。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="动作：收入收纳盒 → 选择“项目资料”；再添加“显示提示”节点说明已归档。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="效果：项目资料自动集中，任务附件仍然可以单独引用同一批文件。" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="12" Padding="14,12" Margin="0,4,0,10">
+                            <StackPanel>
+                                <TextBlock Text="一键创建基础示例" FontSize="13" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <TextBlock Text="会创建一个“示例 · 图片收集”收纳盒，以及两个默认禁用的示例流程。示例使用独立示例目录，不会读取、移动或删除你的任何文件。"
+                                           FontSize="10.5" Margin="0,5,0,9" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="创建示例收纳盒和流程" Style="{StaticResource PrimaryButton}"
+                                            FontSize="10.5" Padding="14,6" Click="CreateExamplesOnClick" />
+                                    <Button Content="打开收纳盒" Style="{StaticResource GhostButton}"
+                                            FontSize="10.5" Padding="10,5" Margin="7,0,0,0" Click="OpenBoxesOnClick" />
+                                    <Button Content="打开自动整理" Style="{StaticResource GhostButton}"
+                                            FontSize="10.5" Padding="10,5" Margin="7,0,0,0" Click="OpenFlowsOnClick" />
+                                </StackPanel>
+                                <TextBlock x:Name="ExampleStatusText" FontSize="10" Margin="0,8,0,0"
+                                           Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="建议学习路径" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,6"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <Border Style="{StaticResource TutorialCard}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="第 1 天：只建一个收纳盒，手动添加文件，熟悉添加、链接、搜索和预览。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="第 2 天：创建“收入收纳盒”流程，在测试目录上运行一次，观察结果。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="第 3 天：加入名称正则或条件判断，确认不会误收文件后再启用。" />
+                                <TextBlock Style="{StaticResource TutorialStep}" Text="之后再把盒子关联到任务附件，或在任务详情里开始专注。" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>

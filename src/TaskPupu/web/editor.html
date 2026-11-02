@@ -1,0 +1,286 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    html, body { height: 100%; margin: 0; padding: 0; background: #ffffff; }
+    body { overflow: hidden; }
+    #editor-wrap { height: 100%; }
+    .tox-tinymce { border: 0 !important; border-radius: 10px !important; }
+  </style>
+  <script src="tinymce/tinymce.min.js"></script>
+</head>
+<body>
+  <div id="editor-wrap"><textarea id="editor"></textarea></div>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var dark = params.get('theme') === 'dark';
+      var ready = false;
+      var loading = false;
+      var pending = '';
+
+      function post(type, payload) {
+        var message = { type: type };
+        if (payload) {
+          for (var key in payload) {
+            if (Object.prototype.hasOwnProperty.call(payload, key)) {
+              message[key] = payload[key];
+            }
+          }
+        }
+        if (window.chrome && window.chrome.webview) {
+          window.chrome.webview.postMessage(message);
+        }
+      }
+
+      function notifyChange() {
+        if (!ready || loading) {
+          return;
+        }
+        var editor = window.tinymce && window.tinymce.get('editor');
+        if (!editor) {
+          return;
+        }
+        var html = editor.getContent();
+        var text = editor.getBody() ? editor.getBody().innerText : '';
+        post('change', { html: html, text: text || '' });
+      }
+
+      function loadContent(editor, html) {
+        loading = true;
+        try {
+          editor.setContent(html || '');
+        } finally {
+          setTimeout(function () {
+            loading = false;
+            post('loaded');
+          }, 60);
+        }
+      }
+
+      tinymce.init({
+        selector: '#editor',
+        base_url: 'tinymce',
+        suffix: '.min',
+        license_key: 'gpl',
+        language: 'zh-CN',
+        language_url: 'tinymce/langs/zh-CN.js',
+        skin: dark ? 'oxide-dark' : 'oxide',
+        content_css: dark
+          ? 'tinymce/skins/content/dark/content.min.css'
+          : 'tinymce/skins/content/default/content.min.css',
+        height: '100%',
+        min_height: 190,
+        menubar: false,
+        branding: false,
+        promotion: false,
+        statusbar: false,
+        resize: false,
+        elementpath: false,
+        plugins: 'lists link table code autolink wordcount fullscreen image media',
+        toolbar: 'undo redo | blocks | bold italic underline strikethrough | forecolor backcolor | bullist numlist checklist | blockquote hr | link image media table | code native-fullscreen',
+        toolbar_mode: 'sliding',
+        contextmenu: 'taskpupuClipboard | taskpupuFormat | link image media table',
+        paste_data_images: true,
+        link_default_target: '_blank',
+        paste_preprocess: function (plugin, args) {
+          var content = args.content || '';
+          // Pasting a copied note link as plain text should become a clickable
+          // internal link. Keep existing anchors untouched.
+          if (content.indexOf('<a ') < 0) {
+            content = content.replace(/taskpupu:\/\/(?:note|task)\/[0-9a-fA-F-]{32,36}/g, function (match) {
+              return '<a href="' + match + '">' + match + '</a>';
+            });
+          }
+          args.content = content;
+        },
+        content_style: 'body { font-family: "Microsoft YaHei UI", "Segoe UI", sans-serif; font-size: 14px; line-height: 1.65; padding: 10px 12px; } p { margin: 0 0 8px; } h1,h2,h3 { margin: 10px 0 6px; } blockquote { border-left: 3px solid #5b9bd5; margin: 8px 0; padding: 2px 12px; color: #667085; } hr { border: 0; border-top: 1px solid #dfe6ee; margin: 14px 0; } p.tp-check { margin: 3px 0; } .tp-check-box { cursor: pointer; color: #4e8fd6; font-size: 16px; margin-right: 6px; user-select: none; } p.tp-check.is-done .tp-check-text { color: #9aa4b2; text-decoration: line-through; } a[href^="taskpupu://note/"], a[href^="taskpupu://task/"] { color: #2f6fd0 !important; text-decoration: underline !important; cursor: pointer; }',
+        setup: function (editor) {
+          if (editor.ui && editor.ui.registry) {
+            editor.ui.registry.addButton('checklist', {
+              icon: 'checkmark',
+              tooltip: '插入检查项',
+              onAction: function () {
+                editor.insertContent('<p class="tp-check"><span class="tp-check-box" contenteditable="false">☐</span> <span class="tp-check-text">检查项</span></p>');
+                notifyChange();
+              }
+            });
+          }
+
+          editor.on('click', function (event) {
+            var internalLink = event.target && event.target.closest
+              ? event.target.closest('a[href^="taskpupu://note/"], a[href^="taskpupu://task/"]')
+              : null;
+            if (internalLink) {
+              event.preventDefault();
+              event.stopPropagation();
+              post('open-link', { text: internalLink.getAttribute('href') });
+              return;
+            }
+
+            var box = event.target && event.target.closest ? event.target.closest('.tp-check-box') : null;
+            if (!box) {
+              return;
+            }
+
+            var row = box.closest('.tp-check');
+            if (!row) {
+              return;
+            }
+
+            var done = row.classList.toggle('is-done');
+            box.textContent = done ? '☑' : '☐';
+            notifyChange();
+          });
+
+          var copySelection = function (cut) {
+            var text = editor.selection.getContent({ format: 'text' }) || '';
+            if (!text) {
+              post('clipboard-empty');
+              return;
+            }
+            post('copy', { text: text });
+            if (cut) {
+              editor.execCommand('Delete');
+            }
+          };
+
+          if (editor.ui && editor.ui.registry) {
+            editor.ui.registry.addButton('native-fullscreen', {
+              icon: 'fullscreen',
+              tooltip: '全屏编辑',
+              onAction: function () {
+                post('fullscreen', { state: true });
+              }
+            });
+
+            editor.ui.registry.addContextMenu('taskpupuClipboard', {
+              update: function () {
+                return [
+                  {
+                    type: 'item',
+                    text: '剪切',
+                    onAction: function () { copySelection(true); }
+                  },
+                  {
+                    type: 'item',
+                    text: '复制',
+                    onAction: function () { copySelection(false); }
+                  },
+                  {
+                    type: 'item',
+                    text: '粘贴',
+                    onAction: function () { post('paste-request'); }
+                  },
+                  {
+                    type: 'item',
+                    text: '全选',
+                    onAction: function () { editor.execCommand('SelectAll'); }
+                  }
+                ];
+              }
+            });
+
+            editor.ui.registry.addContextMenu('taskpupuFormat', {
+              update: function () {
+                var selectedText = (editor.selection.getContent({ format: 'text' }) || '').trim();
+                return [
+                  {
+                    type: 'item',
+                    text: '加粗',
+                    onAction: function () { editor.execCommand('Bold'); notifyChange(); }
+                  },
+                  {
+                    type: 'item',
+                    text: '斜体',
+                    onAction: function () { editor.execCommand('Italic'); notifyChange(); }
+                  },
+                  {
+                    type: 'item',
+                    text: '下划线',
+                    onAction: function () { editor.execCommand('Underline'); notifyChange(); }
+                  },
+                  {
+                    type: 'item',
+                    text: '删除线',
+                    onAction: function () { editor.execCommand('Strikethrough'); notifyChange(); }
+                  },
+                  {
+                    type: 'item',
+                    text: '清除格式',
+                    onAction: function () { editor.execCommand('RemoveFormat'); notifyChange(); }
+                  },
+                  {
+                    type: 'item',
+                    text: selectedText ? '将选中文字转为检查项' : '插入检查项',
+                    onAction: function () {
+                      var text = selectedText || '检查项';
+                      editor.insertContent('<p class="tp-check"><span class="tp-check-box" contenteditable="false">☐</span> <span class="tp-check-text">' + editor.dom.encode(text) + '</span></p>');
+                      notifyChange();
+                    }
+                  }
+                ];
+              }
+            });
+          }
+
+          editor.on('init', function () {
+            ready = true;
+            if (pending) {
+              loadContent(editor, pending);
+              pending = '';
+            }
+            post('ready');
+          });
+          editor.on('input change undo redo ExecCommand', notifyChange);
+          editor.on('blur', notifyChange);
+        }
+      });
+
+      window.setContent = function (html) {
+        if (!ready) {
+          pending = html || '';
+          return;
+        }
+        var editor = window.tinymce && window.tinymce.get('editor');
+        if (editor) {
+          loadContent(editor, html || '');
+        }
+      };
+
+      window.insertClipboardText = function (text) {
+        if (!ready) {
+          return;
+        }
+        var editor = window.tinymce && window.tinymce.get('editor');
+        if (!editor) {
+          return;
+        }
+        var value = text || '';
+        var html = editor.dom.encode(value)
+          .replace(/\r\n/g, '\n')
+          .replace(/\r/g, '\n')
+          .replace(/\n/g, '<br>');
+        if (html) {
+          editor.insertContent(html);
+        }
+        editor.focus();
+      };
+
+      window.focusEditor = function () {
+        var editor = window.tinymce && window.tinymce.get('editor');
+        if (editor) {
+          editor.focus();
+        }
+      };
+
+      window.getContent = function () {
+        var editor = window.tinymce && window.tinymce.get('editor');
+        return editor ? editor.getContent() : '';
+      };
+    })();
+  </script>
+</body>
+</html>
