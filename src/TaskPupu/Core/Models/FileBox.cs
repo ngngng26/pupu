@@ -155,6 +155,10 @@ namespace TaskPupu.Core.Models
                 if (SetField(ref _originalName, value ?? string.Empty))
                 {
                     OnPropertyChanged(nameof(TypeLabel));
+                    OnPropertyChanged(nameof(IsImage));
+                    OnPropertyChanged(nameof(IsScore));
+                    OnPropertyChanged(nameof(CategoryKey));
+                    OnPropertyChanged(nameof(CategoryLabel));
                 }
             }
         }
@@ -195,6 +199,8 @@ namespace TaskPupu.Core.Models
                 if (SetField(ref _isDirectory, value))
                 {
                     OnPropertyChanged(nameof(TypeLabel));
+                    OnPropertyChanged(nameof(IsImage));
+                    OnPropertyChanged(nameof(IsScore));
                     OnPropertyChanged(nameof(CategoryKey));
                     OnPropertyChanged(nameof(CategoryLabel));
                 }
@@ -238,6 +244,7 @@ namespace TaskPupu.Core.Models
                 {
                     OnPropertyChanged(nameof(TypeLabel));
                     OnPropertyChanged(nameof(IsImage));
+                    OnPropertyChanged(nameof(IsScore));
                     OnPropertyChanged(nameof(CategoryKey));
                     OnPropertyChanged(nameof(CategoryLabel));
                 }
@@ -306,6 +313,13 @@ namespace TaskPupu.Core.Models
                     case "odt":
                     case "ods":
                         return "document";
+                    case "mscz":
+                    case "mscx":
+                    case "mxl":
+                    case "musicxml":
+                    case "mid":
+                    case "midi":
+                        return "score";
                     case "mp3":
                     case "wav":
                     case "flac":
@@ -348,6 +362,7 @@ namespace TaskPupu.Core.Models
                     case "audio": return "音频";
                     case "video": return "视频";
                     case "archive": return "压缩包";
+                    case "score": return "乐谱";
                     default: return "其他";
                 }
             }
@@ -377,6 +392,9 @@ namespace TaskPupu.Core.Models
                 }
             }
         }
+
+        [IgnoreDataMember]
+        public bool IsScore => string.Equals(CategoryKey, "score", StringComparison.Ordinal);
 
         [IgnoreDataMember]
         public string PreviewPath

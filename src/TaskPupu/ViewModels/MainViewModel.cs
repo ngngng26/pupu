@@ -679,7 +679,7 @@ namespace TaskPupu.ViewModels
 
         public AppSettings Settings { get; }
         public string DataRoot => _repository.Paths.DataRoot;
-        public string AppVersion => "0.26.10.26";
+        public string AppVersion => "0.26.10.27";
         public IReadOnlyList<ReleaseNote> AppReleaseNotes => ReleaseNotes.All;
 
         public string UserGreeting
@@ -2699,6 +2699,7 @@ namespace TaskPupu.ViewModels
             _searchFileTypeOptions.Add(new SearchFilterOption { Value = "all", Label = "所有" });
             _searchFileTypeOptions.Add(new SearchFilterOption { Value = "image", Label = "图片" });
             _searchFileTypeOptions.Add(new SearchFilterOption { Value = "document", Label = "文档" });
+            _searchFileTypeOptions.Add(new SearchFilterOption { Value = "score", Label = "乐谱" });
             _searchFileTypeOptions.Add(new SearchFilterOption { Value = "audio", Label = "音频" });
             _searchFileTypeOptions.Add(new SearchFilterOption { Value = "video", Label = "视频" });
             _searchFileTypeOptions.Add(new SearchFilterOption { Value = "archive", Label = "压缩包" });

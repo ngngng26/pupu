@@ -23,7 +23,12 @@
                 <Border.ContextMenu>
                     <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
                         <MenuItem Header="打开" Click="OpenItemOnClick" />
-                        <MenuItem Header="预览图片" Click="PreviewImageOnClick" />
+                        <MenuItem Header="预览图片" Click="PreviewImageOnClick"
+                                  Visibility="{Binding IsImage, Converter={StaticResource BoolToVis}}" />
+                        <MenuItem Header="预览乐谱缩略图" Click="PreviewScoreOnClick"
+                                  Visibility="{Binding IsScore, Converter={StaticResource BoolToVis}}" />
+                        <MenuItem Header="用 MuseScore 打开" Click="OpenScoreOnClick"
+                                  Visibility="{Binding IsScore, Converter={StaticResource BoolToVis}}" />
                         <MenuItem Header="在文件夹中显示" Click="RevealItemOnClick" />
                         <MenuItem Header="重命名显示名" Click="RenameItemOnClick" />
                         <MenuItem Header="添加到任务附件…" Click="AddItemToTaskOnClick" />
@@ -376,7 +381,12 @@
                                     <Border.ContextMenu>
                                         <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
                                             <MenuItem Header="打开" Click="OpenItemOnClick" />
-                                            <MenuItem Header="预览图片" Click="PreviewImageOnClick" />
+                                            <MenuItem Header="预览图片" Click="PreviewImageOnClick"
+                                                      Visibility="{Binding IsImage, Converter={StaticResource BoolToVis}}" />
+                                            <MenuItem Header="预览乐谱缩略图" Click="PreviewScoreOnClick"
+                                                      Visibility="{Binding IsScore, Converter={StaticResource BoolToVis}}" />
+                                            <MenuItem Header="用 MuseScore 打开" Click="OpenScoreOnClick"
+                                                      Visibility="{Binding IsScore, Converter={StaticResource BoolToVis}}" />
                                             <MenuItem Header="在文件夹中显示" Click="RevealItemOnClick" />
                                             <MenuItem Header="重命名显示名" Click="RenameItemOnClick" />
                                             <MenuItem Header="添加到任务附件…" Click="AddItemToTaskOnClick" />

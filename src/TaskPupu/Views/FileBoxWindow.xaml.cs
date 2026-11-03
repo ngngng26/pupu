@@ -49,6 +49,7 @@ namespace TaskPupu.Views
                 new FileBoxCategoryOption { Value = "all", Label = "全部类型" },
                 new FileBoxCategoryOption { Value = "image", Label = "图片" },
                 new FileBoxCategoryOption { Value = "document", Label = "文档" },
+                new FileBoxCategoryOption { Value = "score", Label = "乐谱" },
                 new FileBoxCategoryOption { Value = "audio", Label = "音频" },
                 new FileBoxCategoryOption { Value = "video", Label = "视频" },
                 new FileBoxCategoryOption { Value = "archive", Label = "压缩包" },
@@ -246,11 +247,23 @@ namespace TaskPupu.Views
                 foreach (var item in source)
                 {
                     var fullPath = _viewModel.FileBoxService.GetFullPath(SelectedBox, item);
-                    item.PreviewPath = fullPath;
+                    var previewPath = fullPath;
+                    var hasPreview = item.IsImage && !string.IsNullOrWhiteSpace(fullPath);
+                    if (item.IsScore && !string.IsNullOrWhiteSpace(fullPath))
+                    {
+                        var thumbnail = ScorePreviewService.GetThumbnailPath(fullPath, _viewModel.DataRoot);
+                        if (!string.IsNullOrWhiteSpace(thumbnail))
+                        {
+                            previewPath = thumbnail;
+                            hasPreview = true;
+                        }
+                    }
+
+                    item.PreviewPath = previewPath;
                     // Assume a preview is available so the window can paint
                     // immediately. Missing linked files are corrected below
                     // without blocking the UI thread.
-                    item.HasPreview = item.IsImage && !string.IsNullOrWhiteSpace(fullPath);
+                    item.HasPreview = hasPreview;
                     _items.Add(item);
                 }
             }
@@ -711,6 +724,12 @@ namespace TaskPupu.Views
         {
             if (SelectedBox == null) return;
             var path = _viewModel.FileBoxService.GetFullPath(SelectedBox, item);
+            if (item.IsScore)
+            {
+                OpenScore(item);
+                return;
+            }
+
             if (item.IsImage && File.Exists(path))
             {
                 ImagePreviewWindow.Show(path, item.DisplayName, this);
@@ -721,6 +740,71 @@ namespace TaskPupu.Views
             {
                 StatusText = "文件不存在或无法打开：" + item.DisplayName;
             }
+        }
+
+        private void OpenScore(FileBoxItem item)
+        {
+            if (SelectedBox == null || item == null)
+            {
+                return;
+            }
+
+            var path = _viewModel.FileBoxService.GetFullPath(SelectedBox, item);
+            if (!File.Exists(path))
+            {
+                StatusText = "乐谱文件不存在：" + item.DisplayName;
+                return;
+            }
+
+            if (_viewModel.FileBoxService.Open(SelectedBox, item))
+            {
+                return;
+            }
+
+            if (MuseScoreHelper.TryOpen(path, out var error))
+            {
+                StatusText = "已用 MuseScore 打开：" + item.DisplayName;
+                return;
+            }
+
+            StatusText = string.IsNullOrWhiteSpace(error)
+                ? "无法打开乐谱：" + item.DisplayName
+                : error;
+        }
+
+        private void OpenScoreOnClick(object sender, RoutedEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.DataContext is FileBoxItem item)
+            {
+                OpenScore(item);
+            }
+        }
+
+        private void PreviewScoreOnClick(object sender, RoutedEventArgs e)
+        {
+            if (SelectedBox == null ||
+                !((sender as FrameworkElement)?.DataContext is FileBoxItem item))
+            {
+                return;
+            }
+
+            var path = _viewModel.FileBoxService.GetFullPath(SelectedBox, item);
+            if (!item.IsScore || !File.Exists(path))
+            {
+                StatusText = "该文件不是可预览的乐谱。";
+                return;
+            }
+
+            var info = ScorePreviewService.GetPreview(path, _viewModel.DataRoot);
+            if (info == null || string.IsNullOrWhiteSpace(info.ThumbnailPath) ||
+                !File.Exists(info.ThumbnailPath))
+            {
+                StatusText = "这个乐谱没有可用的缩略图，可直接用 MuseScore 打开。";
+                return;
+            }
+
+            var hint = string.IsNullOrWhiteSpace(info.Summary) ? path : info.Summary + " · " + path;
+            ImagePreviewWindow.ShowScore(info.ThumbnailPath, item.DisplayName, path, hint, this);
         }
 
         private void PreviewImageOnClick(object sender, RoutedEventArgs e)

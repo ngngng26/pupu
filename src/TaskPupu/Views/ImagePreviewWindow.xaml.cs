@@ -10,16 +10,25 @@ namespace TaskPupu.Views
     public partial class ImagePreviewWindow : Window
     {
         private readonly string _path;
+        private readonly string _openPath;
 
         public ImagePreviewWindow(string path, string title)
+            : this(path, title, path, "图片预览", "打开原文件", null)
+        {
+        }
+
+        private ImagePreviewWindow(string path, string title, string openPath,
+            string windowKind, string openLabel, string hint)
         {
             InitializeComponent();
             WindowThemeHelper.Attach(this);
             _path = path ?? string.Empty;
-            var name = string.IsNullOrWhiteSpace(title) ? Path.GetFileName(_path) : title;
-            Title = "图片预览 · " + name;
+            _openPath = string.IsNullOrWhiteSpace(openPath) ? _path : openPath;
+            var name = string.IsNullOrWhiteSpace(title) ? Path.GetFileName(_openPath) : title;
+            Title = windowKind + " · " + name;
             HeaderTitle.Text = name;
-            HeaderHint.Text = _path;
+            HeaderHint.Text = string.IsNullOrWhiteSpace(hint) ? _openPath : hint;
+            OpenFileButton.Content = openLabel;
             Loaded += (s, e) =>
             {
                 try
@@ -35,7 +44,7 @@ namespace TaskPupu.Views
                 }
                 catch (Exception ex)
                 {
-                    HeaderHint.Text = "无法加载图片：" + ex.Message;
+                    HeaderHint.Text = "无法加载缩略图：" + ex.Message;
                 }
             };
         }
@@ -46,11 +55,27 @@ namespace TaskPupu.Views
             window.Show();
         }
 
+        public static void ShowScore(string thumbnailPath, string title, string scorePath,
+            string hint, Window owner)
+        {
+            var window = new ImagePreviewWindow(thumbnailPath, title, scorePath,
+                "乐谱预览", "用 MuseScore 打开", hint)
+            {
+                Owner = owner
+            };
+            window.Show();
+        }
+
         private void OpenFileOnClick(object sender, RoutedEventArgs e)
         {
             try
             {
-                ShellFileHelper.OpenFile(_path);
+                if (ShellFileHelper.OpenFile(_openPath) || !ScorePreviewService.IsScorePath(_openPath))
+                {
+                    return;
+                }
+
+                MuseScoreHelper.TryOpen(_openPath, out _);
             }
             catch
             {

@@ -47,6 +47,7 @@ namespace TaskPupu.Tests
             await RunAsync("备份：导出、检查、恢复文件", BackupRoundTrip);
             await RunAsync("备份：拒绝 zip-slip", BackupRejectsZipSlip);
             await RunAsync("收纳盒：复制、链接、同步、撤销与序列化", FileBoxStorage);
+            await RunAsync("收纳盒：MuseScore 乐谱缩略图与元数据", ScorePreviewAndMetadata);
             await RunAsync("自动整理：Flow 节点执行与序列化", FlowEngineActions);
             await RunAsync("附件与收纳盒：双向复制", AttachmentFileBoxBridge);
             await RunAsync("番茄专注：记录与统计序列化", FocusSessionRoundTrip);
@@ -1026,6 +1027,55 @@ namespace TaskPupu.Tests
             AssertEqual(2, clone.FileBoxes[0].Items.Count, "收纳盒文件数量");
             AssertEqual("测试收纳盒", clone.FileBoxes[0].Name, "收纳盒名称");
             AssertTrue(clone.FileBoxes[0].Items.Any(x => x.IsLinked), "链接状态未序列化");
+
+            var scoreItem = new FileBoxItem
+            {
+                DisplayName = "乐谱.mscz",
+                OriginalName = "乐谱.mscz",
+                Extension = ".mscz"
+            };
+            AssertEqual("score", scoreItem.CategoryKey, "MSCZ 类型分类");
+            AssertEqual("乐谱", scoreItem.CategoryLabel, "MSCZ 类型名称");
+            AssertTrue(scoreItem.IsScore, "MSCZ 未识别为乐谱");
+        }
+
+        private static async Task ScorePreviewAndMetadata()
+        {
+            var dataRoot = NewTempDir("score-preview");
+            var archivePath = Path.Combine(dataRoot, "测试乐谱.mscz");
+            var png = Convert.FromBase64String(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=");
+            using (var archive = ZipFile.Open(archivePath, ZipArchiveMode.Create))
+            {
+                var thumbnail = archive.CreateEntry("Thumbnails/thumbnail.png");
+                using (var stream = thumbnail.Open())
+                {
+                    stream.Write(png, 0, png.Length);
+                }
+
+                var score = archive.CreateEntry("测试乐谱.mscx");
+                using (var stream = score.Open())
+                {
+                    var xml = Encoding.UTF8.GetBytes(
+                        "<museScore><Score>" +
+                        "<metaTag name=\"workTitle\">测试乐谱</metaTag>" +
+                        "<metaTag name=\"composer\">测试作曲</metaTag>" +
+                        "<metaTag name=\"arranger\">测试编曲</metaTag>" +
+                        "</Score></museScore>");
+                    stream.Write(xml, 0, xml.Length);
+                }
+            }
+
+            var info = ScorePreviewService.GetPreview(archivePath, dataRoot);
+            AssertTrue(info != null, "乐谱预览信息为空");
+            AssertTrue(File.Exists(info.ThumbnailPath), "乐谱缩略图未提取");
+            AssertEqual("测试乐谱", info.Title, "乐谱标题");
+            AssertEqual("测试作曲", info.Composer, "乐谱作曲");
+            AssertEqual("测试编曲", info.Arranger, "乐谱编曲");
+            AssertTrue(info.Summary.Contains("测试乐谱"), "乐谱摘要缺少标题");
+            AssertTrue(ScorePreviewService.GetThumbnailPath(archivePath, dataRoot) == info.ThumbnailPath,
+                "乐谱缩略图缓存不一致");
+            await Task.CompletedTask;
         }
 
         private static async Task FlowEngineActions()
