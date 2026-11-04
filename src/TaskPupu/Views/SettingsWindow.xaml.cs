@@ -38,6 +38,8 @@ namespace TaskPupu.Views
                     SettingsNav.SelectedIndex = 0;
                 }
             };
+
+            Closed += (s, e) => (DataContext as MainViewModel)?.SaveNow();
         }
 
         public void SelectSection(string sectionTag)
