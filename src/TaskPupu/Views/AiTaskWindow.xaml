@@ -1,0 +1,151 @@
+<Window x:Class="TaskPupu.Views.AiTaskWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="AI 生成任务"
+        Width="860" Height="720"
+        MinWidth="720" MinHeight="560"
+        WindowStartupLocation="CenterOwner"
+        Style="{StaticResource AppWindow}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid>
+            <StackPanel>
+                <TextBlock Text="AI 生成任务" FontSize="23" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                <TextBlock Text="描述目标，AI 会拆成可执行任务；生成后可以勾选并加入清单。"
+                           Margin="0,5,0,0" FontSize="12"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <Button Content="AI 设置" Style="{StaticResource GhostButton}"
+                        FontSize="11" Padding="10,4" Click="SettingsOnClick" />
+                <Button Content="关闭" Style="{StaticResource SecondaryButton}"
+                        FontSize="11" Padding="12,4" Margin="7,0,0,0" Click="CloseOnClick" />
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1"
+                CornerRadius="12" Padding="12" Margin="0,16,0,0">
+            <TextBox x:Name="PromptBox"
+                     Style="{StaticResource NotesTextBox}"
+                     Height="100" MaxHeight="120"
+                     Tag="例如：帮我规划下周搬家，拆成每天能完成的小任务，截止日期前完成打包。"
+                     AutomationProperties.Name="AI 任务目标"
+                     Text="{Binding Prompt, UpdateSourceTrigger=PropertyChanged}" />
+        </Border>
+
+        <Grid Grid.Row="2" Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="220" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="加入清单" FontSize="12" VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextSecondaryBrush}" />
+            <ComboBox Grid.Column="1" Height="34" Margin="10,0,0,0"
+                      ItemsSource="{Binding ListChoices}"
+                      SelectedItem="{Binding SelectedList, Mode=TwoWay}"
+                      DisplayMemberPath="Name"
+                      AutomationProperties.Name="AI 任务目标清单" />
+            <TextBlock Grid.Column="2" Text="{Binding Status}" FontSize="11.5"
+                       Margin="12,0,8,0" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis"
+                       Foreground="{DynamicResource TextMutedBrush}" />
+            <StackPanel Grid.Column="3" Orientation="Horizontal">
+                <Button x:Name="GenerateButton" Content="生成任务"
+                        Style="{StaticResource PrimaryButton}"
+                        FontSize="12" Padding="16,6"
+                        AutomationProperties.Name="生成 AI 任务"
+                        Click="GenerateOnClick" />
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="3" Margin="0,16,0,6">
+            <TextBlock Text="生成结果" FontSize="12" FontWeight="SemiBold"
+                       Foreground="{DynamicResource SectionHeaderTextBrush}" />
+            <TextBlock Text="{Binding ResultCountText}" FontSize="10.5" HorizontalAlignment="Right"
+                       Foreground="{DynamicResource TextMutedBrush}" />
+        </Grid>
+
+        <Border Grid.Row="4" Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1"
+                CornerRadius="12" Padding="8">
+            <Grid>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Results}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="9,7" Margin="0,0,0,4" CornerRadius="9"
+                                        Background="{DynamicResource ChipBrush}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="28" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                  VerticalAlignment="Top" Margin="0,2,0,0"
+                                                  AutomationProperties.Name="选择 AI 任务" />
+                                        <StackPanel Grid.Column="1" Margin="4,0,0,0">
+                                            <TextBlock Text="{Binding Title}" FontSize="12.5"
+                                                       FontWeight="SemiBold"
+                                                       TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Notes}" FontSize="10.5"
+                                                       Margin="0,3,0,0" TextWrapping="Wrap"
+                                                       Foreground="{DynamicResource TextMutedBrush}"
+                                                       Visibility="{Binding HasNotes, Converter={StaticResource BoolToVis}}" />
+                                            <TextBlock Text="{Binding Meta}" FontSize="10"
+                                                       Margin="0,4,0,0"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                                       TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" Text="{Binding PriorityLabel}"
+                                                   FontSize="10" Margin="8,0,0,0"
+                                                   VerticalAlignment="Top"
+                                                   Foreground="{DynamicResource TextMutedBrush}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
+                            Visibility="{Binding HasNoResults, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="&#xE945;" FontFamily="{StaticResource IconFont}" FontSize="26"
+                               HorizontalAlignment="Center"
+                               Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="还没有生成结果" FontSize="12.5" Margin="0,8,0,0"
+                               HorizontalAlignment="Center"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock Text="写一个目标，点击“生成任务”" FontSize="10.5" Margin="0,3,0,0"
+                               HorizontalAlignment="Center"
+                               Foreground="{DynamicResource TextMutedBrush}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="5" Margin="0,12,0,0">
+            <TextBlock Text="AI 生成的内容请先检查，再添加到任务。" FontSize="10.5"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextMutedBrush}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="取消" Style="{StaticResource GhostButton}"
+                        FontSize="11.5" Padding="14,5" Click="CloseOnClick" />
+                <Button x:Name="AddButton" Content="添加到任务" Style="{StaticResource PrimaryButton}"
+                        FontSize="11.5" Padding="16,5" Margin="8,0,0,0"
+                        AutomationProperties.Name="添加 AI 任务"
+                        Click="AddOnClick" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

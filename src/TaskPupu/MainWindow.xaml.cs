@@ -1947,6 +1947,14 @@ namespace TaskPupu
             _notesWindow.Show();
         }
 
+        private void OpenAiTaskOnClick(object sender, RoutedEventArgs e)
+        {
+            if (ViewModel != null)
+            {
+                AiTaskWindow.Show(ViewModel, this);
+            }
+        }
+
         private void NoteButtonOnClick(object sender, RoutedEventArgs e)
         {
             var vm = ViewModel;

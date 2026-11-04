@@ -1,5 +1,13 @@
 # 任务噗噗更新日志
 
+## 0.26.10.28 · 2026-11-04
+
+- 新增“AI 生成任务”：顶部 AI 生成窗口支持描述目标、生成可勾选任务并加入指定清单。
+- 支持 DeepSeek、OpenAI、Ollama 等 OpenAI 兼容接口，可在设置中填写接口地址、模型和 API Key。
+- AI 结果包含标题、说明、截止日期、时间、优先级、标签和子任务，生成后可预览再添加。
+- API Key 使用 Windows DPAPI 本机加密保存，不写入明文数据文件。
+- 设置新增 AI 生成任务页，提供 DeepSeek / OpenAI / 本地 Ollama 预设。
+
 ## 0.26.10.27 · 2026-11-03
 
 - 新增 MuseScore 乐谱支持：.mscz、.mscx、.mxl、.musicxml、.mid、.midi 自动归入“乐谱”分类。

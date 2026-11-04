@@ -12,6 +12,7 @@ namespace TaskPupu.Views
     public partial class SettingsWindow : Window
     {
         private readonly string _initialSection;
+        private bool _loadingAiKey;
 
         public SettingsWindow(MainViewModel viewModel, string initialSection = null)
         {
@@ -27,6 +28,7 @@ namespace TaskPupu.Views
             Loaded += (s, e) =>
             {
                 LoadTaskTemplateEditor();
+                LoadAiKey();
                 if (!string.IsNullOrWhiteSpace(_initialSection))
                 {
                     SelectSection(_initialSection);
@@ -84,6 +86,7 @@ namespace TaskPupu.Views
             {
                 ["SectionAppearance"] = new[] { "SectionAppearance", "CardBackground", "CardAvatar", "CardUser" },
                 ["SectionTask"] = new[] { "SectionTask", "CardTaskTypes" },
+                ["SectionAi"] = new[] { "SectionAi" },
                 ["SectionDateTime"] = new[] { "SectionDateTime" },
                 ["SectionTemplate"] = new[] { "SectionTemplate" },
                 ["SectionNoteTemplates"] = new[] { "SectionNoteTemplates" },
@@ -126,6 +129,70 @@ namespace TaskPupu.Views
             if (DataContext is MainViewModel viewModel)
             {
                 UserGuideWindow.Show(viewModel, this);
+            }
+        }
+
+        private void LoadAiKey()
+        {
+            if (!(DataContext is MainViewModel viewModel) || AiKeyBox == null)
+            {
+                return;
+            }
+
+            _loadingAiKey = true;
+            try
+            {
+                AiKeyBox.Password = viewModel.Settings.AiApiKey ?? string.Empty;
+            }
+            finally
+            {
+                _loadingAiKey = false;
+            }
+        }
+
+        private void AiKeyBox_OnPasswordChanged(object sender, RoutedEventArgs e)
+        {
+            if (_loadingAiKey || !(DataContext is MainViewModel viewModel))
+            {
+                return;
+            }
+
+            viewModel.Settings.AiApiKey = AiKeyBox.Password;
+        }
+
+        private void AiPresetOnClick(object sender, RoutedEventArgs e)
+        {
+            if (!(DataContext is MainViewModel viewModel) ||
+                !((sender as FrameworkElement)?.Tag is string preset))
+            {
+                return;
+            }
+
+            switch (preset)
+            {
+                case "openai":
+                    viewModel.Settings.AiEndpoint = "https://api.openai.com/v1/chat/completions";
+                    viewModel.Settings.AiModel = "gpt-4o-mini";
+                    AiSettingsStatus.Text = "已填入 OpenAI 默认配置。";
+                    break;
+                case "ollama":
+                    viewModel.Settings.AiEndpoint = "http://localhost:11434/v1/chat/completions";
+                    viewModel.Settings.AiModel = "qwen2.5:7b";
+                    AiSettingsStatus.Text = "已填入本地 Ollama 配置，API Key 可留空。";
+                    break;
+                default:
+                    viewModel.Settings.AiEndpoint = "https://api.deepseek.com/v1/chat/completions";
+                    viewModel.Settings.AiModel = "deepseek-chat";
+                    AiSettingsStatus.Text = "已填入 DeepSeek 默认配置。";
+                    break;
+            }
+        }
+
+        private void OpenAiWindowOnClick(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is MainViewModel viewModel)
+            {
+                AiTaskWindow.Show(viewModel, this);
             }
         }
 

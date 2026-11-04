@@ -679,7 +679,7 @@ namespace TaskPupu.ViewModels
 
         public AppSettings Settings { get; }
         public string DataRoot => _repository.Paths.DataRoot;
-        public string AppVersion => "0.26.10.27";
+        public string AppVersion => "0.26.10.28";
         public IReadOnlyList<ReleaseNote> AppReleaseNotes => ReleaseNotes.All;
 
         public string UserGreeting
@@ -4639,6 +4639,71 @@ namespace TaskPupu.ViewModels
 
         private TaskTemplate ActiveTaskTemplate =>
             SelectedTaskTemplate ?? Settings.TaskTemplates?.FirstOrDefault() ?? Settings.TaskTemplate;
+
+        public int AddAiGeneratedTasks(IEnumerable<AiTaskDraft> drafts, Guid? listId)
+        {
+            var items = drafts?.Where(x => x != null && !string.IsNullOrWhiteSpace(x.Title)).ToList();
+            if (items == null || items.Count == 0)
+            {
+                return 0;
+            }
+
+            var created = new List<TaskItem>();
+            var reminderId = Settings.ReminderProfiles?.FirstOrDefault()?.Id;
+            foreach (var draft in items)
+            {
+                var task = new TaskItem
+                {
+                    Title = draft.Title.Trim(),
+                    ListId = listId,
+                    DueDate = draft.DueDate,
+                    DueTime = DueDateFormatter.NormalizeTime(draft.DueTime),
+                    Priority = draft.Priority,
+                    Notes = draft.Notes ?? string.Empty,
+                    TaskType = ItemType.Task,
+                    ReminderProfileId = reminderId,
+                    CreatedAt = DateTime.Now,
+                    UpdatedAt = DateTime.Now
+                };
+
+                foreach (var tag in draft.Tags
+                             .Where(x => !string.IsNullOrWhiteSpace(x))
+                             .Select(x => x.Trim())
+                             .Distinct(StringComparer.OrdinalIgnoreCase))
+                {
+                    task.Tags.Add(tag);
+                }
+
+                foreach (var subtask in draft.Subtasks
+                             .Where(x => !string.IsNullOrWhiteSpace(x))
+                             .Select(x => x.Trim()))
+                {
+                    task.Subtasks.Add(new Subtask { Title = subtask });
+                }
+
+                created.Add(task);
+            }
+
+            // Insert in reverse so the first AI item stays at the top.
+            for (var i = created.Count - 1; i >= 0; i--)
+            {
+                Tasks.Insert(0, created[i]);
+            }
+
+            if (listId.HasValue && Lists.Any(x => x.Id == listId.Value))
+            {
+                NavigateTo(TaskViewKind.List, listId);
+            }
+            else
+            {
+                NavigateTo(TaskViewKind.Inbox, null);
+            }
+
+            SelectedTask = created[0];
+            ShowSnackbar("AI 已生成 " + created.Count + " 个任务", false);
+            ScheduleSave();
+            return created.Count;
+        }
 
         private void ApplyTemplateToDraft(QuickAddDraft draft)
         {

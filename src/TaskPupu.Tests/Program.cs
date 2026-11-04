@@ -48,6 +48,8 @@ namespace TaskPupu.Tests
             await RunAsync("备份：拒绝 zip-slip", BackupRejectsZipSlip);
             await RunAsync("收纳盒：复制、链接、同步、撤销与序列化", FileBoxStorage);
             await RunAsync("收纳盒：MuseScore 乐谱缩略图与元数据", ScorePreviewAndMetadata);
+            await RunAsync("AI：任务 JSON 解析与接口地址", AiTaskParsing);
+            await RunAsync("AI：API Key 本机加密与回读", AiSettingsKeyRoundTrip);
             await RunAsync("自动整理：Flow 节点执行与序列化", FlowEngineActions);
             await RunAsync("附件与收纳盒：双向复制", AttachmentFileBoxBridge);
             await RunAsync("番茄专注：记录与统计序列化", FocusSessionRoundTrip);
@@ -1075,6 +1077,46 @@ namespace TaskPupu.Tests
             AssertTrue(info.Summary.Contains("测试乐谱"), "乐谱摘要缺少标题");
             AssertTrue(ScorePreviewService.GetThumbnailPath(archivePath, dataRoot) == info.ThumbnailPath,
                 "乐谱缩略图缓存不一致");
+            await Task.CompletedTask;
+        }
+
+        private static async Task AiTaskParsing()
+        {
+            const string content =
+                "```json\n" +
+                "[{\"title\":\"打包书籍\",\"notes\":\"按房间分类装箱\",\"dueDate\":\"2026-11-05\"," +
+                "\"dueTime\":\"20:00\",\"priority\":\"high\",\"tags\":[\"搬家\",\"#整理\"]," +
+                "\"subtasks\":[\"清空书架\",\"标记纸箱\"]}," +
+                "{\"title\":\"预约搬家车辆\",\"dueDate\":null,\"dueTime\":\"\",\"priority\":\"normal\"," +
+                "\"tags\":[],\"subtasks\":[]}]\n```";
+            var tasks = AiTaskService.ParseTasks(content);
+            AssertEqual(2, tasks.Count, "AI 任务数量");
+            AssertEqual("打包书籍", tasks[0].Title, "AI 任务标题");
+            AssertEqual("2026-11-05", tasks[0].DueDate?.ToString("yyyy-MM-dd"), "AI 任务日期");
+            AssertEqual("20:00", tasks[0].DueTime, "AI 任务时间");
+            AssertEqual(TaskPriority.High, tasks[0].Priority, "AI 任务优先级");
+            AssertTrue(tasks[0].Tags.Contains("整理"), "AI 任务标签");
+            AssertEqual(2, tasks[0].Subtasks.Count, "AI 子任务数量");
+            AssertEqual(TaskPriority.Normal, tasks[1].Priority, "AI 普通优先级");
+            AssertEqual(null, tasks[1].DueDate, "AI 空日期");
+
+            AssertEqual("https://api.deepseek.com/v1/chat/completions",
+                AiTaskService.NormalizeEndpoint("https://api.deepseek.com"), "AI 接口地址补全");
+            AssertEqual("http://localhost:11434/v1/chat/completions",
+                AiTaskService.NormalizeEndpoint("localhost:11434"), "AI 本地接口补全");
+            await Task.CompletedTask;
+        }
+
+        private static async Task AiSettingsKeyRoundTrip()
+        {
+            var settings = new AppSettings { AiApiKey = "sk-test-123456" };
+            var json = DataSerializer.Serialize(new AppData { Settings = settings });
+            AssertTrue(!json.Contains("sk-test-123456"), "AI API Key 不应以明文写入数据文件");
+            var clone = DataSerializer.Deserialize<AppData>(json);
+            AssertEqual("sk-test-123456", clone.Settings.AiApiKey, "AI API Key 回读");
+            AssertEqual("https://api.deepseek.com/v1/chat/completions",
+                clone.Settings.AiEndpoint, "AI 默认接口地址");
+            AssertEqual("deepseek-chat", clone.Settings.AiModel, "AI 默认模型");
             await Task.CompletedTask;
         }
 

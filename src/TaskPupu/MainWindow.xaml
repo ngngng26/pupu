@@ -964,6 +964,13 @@
                                 ToolTip="打开笔记模块"
                                 Click="OpenNotesWindowOnClick" />
 
+                        <Button Content="AI 生成" Style="{StaticResource GhostButton}" Margin="0,0,8,0"
+                                Padding="10,4" FontSize="11.5"
+                                AutomationProperties.Name="AI 生成任务"
+                                ToolTip="用 AI 把目标拆成任务"
+                                Visibility="{Binding Settings.AiTaskEnabled, Converter={StaticResource BoolToVis}}"
+                                Click="OpenAiTaskOnClick" />
+
                         <Button x:Name="SortButton" Style="{StaticResource HeaderIconButton}"
                                 Content="&#xE8CB;" Margin="0,0,2,0"
                                 ToolTip="排序" AutomationProperties.Name="排序"
@@ -997,6 +1004,7 @@
                                 Click="HeaderMenuButtonOnClick">
                             <Button.ContextMenu>
                                 <ContextMenu>
+                                    <MenuItem Header="AI 生成任务" Click="OpenAiTaskOnClick" />
                                     <MenuItem Header="新建清单" Click="MoreMenuAddListOnClick" />
                                     <MenuItem Header="清空已完成" Click="MoreMenuClearCompletedOnClick" />
                                     <MenuItem Header="打开数据目录" Click="MoreMenuOpenDataFolderOnClick" />

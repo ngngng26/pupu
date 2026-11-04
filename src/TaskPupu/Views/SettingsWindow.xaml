@@ -63,6 +63,12 @@
                             <TextBlock Text="任务与类型" FontSize="12.5" />
                         </StackPanel>
                     </ListBoxItem>
+                    <ListBoxItem Tag="SectionAi" AutomationProperties.Name="AI 生成任务">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE945;" FontFamily="{StaticResource IconFont}" FontSize="13.5" Margin="0,0,9,0" />
+                            <TextBlock Text="AI 生成任务" FontSize="12.5" />
+                        </StackPanel>
+                    </ListBoxItem>
                     <ListBoxItem Tag="SectionDateTime" AutomationProperties.Name="时间与日历">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE823;" FontFamily="{StaticResource IconFont}" FontSize="13.5" Margin="0,0,9,0" />
@@ -978,6 +984,78 @@
                             <views:RichTextEditor x:Name="NoteTemplateRichTextEditor" Height="240"
                                                   Loaded="NoteTemplateRichTextEditor_OnLoaded"
                                                   ContentChanged="NoteTemplateRichTextEditor_OnContentChanged" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border x:Name="SectionAi" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource SoftBorderBrush}"
+                        BorderThickness="1" CornerRadius="16" Padding="20,17" Margin="0,14,0,0">
+                    <StackPanel>
+                        <Grid>
+                            <StackPanel>
+                                <TextBlock Text="AI 生成任务" Style="{StaticResource SectionTitleText}" />
+                                <TextBlock Text="用一个目标描述，让 AI 拆成可勾选的任务。支持 OpenAI 兼容接口。"
+                                           Margin="0,4,0,0" FontSize="12"
+                                           Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <CheckBox Content="启用" IsChecked="{Binding Settings.AiTaskEnabled, Mode=TwoWay}"
+                                      HorizontalAlignment="Right" VerticalAlignment="Top"
+                                      AutomationProperties.Name="启用 AI 生成任务" />
+                        </Grid>
+
+                        <TextBlock Text="接口地址" FontSize="11" Margin="1,14,0,4"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBox Text="{Binding Settings.AiEndpoint, UpdateSourceTrigger=PropertyChanged}"
+                                 AutomationProperties.Name="AI 接口地址"
+                                 Tag="https://api.deepseek.com/v1/chat/completions"
+                                 FontSize="12" />
+
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="200" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="模型" FontSize="11" Margin="1,0,0,4"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBox Text="{Binding Settings.AiModel, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="AI 模型"
+                                         Tag="deepseek-chat" FontSize="12" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="API Key" FontSize="11" Margin="1,0,0,4"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <PasswordBox x:Name="AiKeyBox" Height="40" Padding="10,8"
+                                             PasswordChar="●"
+                                             AutomationProperties.Name="AI API Key"
+                                             PasswordChanged="AiKeyBox_OnPasswordChanged" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="支持 DeepSeek、OpenAI、Ollama 等 OpenAI 兼容接口。API Key 只保存在本机，并使用 Windows DPAPI 加密；本地 Ollama 可以留空。"
+                                   Margin="1,9,0,0" FontSize="10.5"
+                                   Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+
+                        <WrapPanel Margin="0,12,0,0">
+                            <Button Content="DeepSeek 默认" Style="{StaticResource GhostButton}"
+                                    FontSize="10.5" Padding="9,4" Margin="0,0,7,0"
+                                    Tag="deepseek" Click="AiPresetOnClick" />
+                            <Button Content="OpenAI 默认" Style="{StaticResource GhostButton}"
+                                    FontSize="10.5" Padding="9,4" Margin="0,0,7,0"
+                                    Tag="openai" Click="AiPresetOnClick" />
+                            <Button Content="本地 Ollama" Style="{StaticResource GhostButton}"
+                                    FontSize="10.5" Padding="9,4"
+                                    Tag="ollama" Click="AiPresetOnClick" />
+                        </WrapPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                            <Button Content="打开 AI 生成任务" Style="{StaticResource SecondaryButton}"
+                                    FontSize="11" Padding="12,5"
+                                    Click="OpenAiWindowOnClick" />
+                            <TextBlock x:Name="AiSettingsStatus" FontSize="10.5"
+                                       Margin="10,0,0,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
                         </StackPanel>
                     </StackPanel>
                 </Border>

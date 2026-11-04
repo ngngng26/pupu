@@ -14,8 +14,8 @@
     <Description>本地任务与文件管理工具</Description>
     <Version>0.26.10</Version>
     <FileVersion>0.26.10</FileVersion>
-    <InformationalVersion>0.26.10.27</InformationalVersion>
-    <ProductVersion>0.26.10.27</ProductVersion>
+    <InformationalVersion>0.26.10.28</InformationalVersion>
+    <ProductVersion>0.26.10.28</ProductVersion>
     <Deterministic>true</Deterministic>
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
@@ -34,6 +34,8 @@
   <ItemGroup>
     <Reference Include="Microsoft.VisualBasic" />
     <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Security" />
     <Reference Include="System.IO.Compression" />
     <Reference Include="System.IO.Compression.FileSystem" />
     <Reference Include="System.Runtime.Serialization" />

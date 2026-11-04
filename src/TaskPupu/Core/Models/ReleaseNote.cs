@@ -23,6 +23,11 @@ namespace TaskPupu.Core.Models
     {
         public static IReadOnlyList<ReleaseNote> All { get; } = new List<ReleaseNote>
         {
+            new ReleaseNote("0.26.10.28", "2026-11-04",
+                "新增“AI 生成任务”：描述目标后由 AI 拆成可勾选任务，并可加入指定清单。",
+                "支持 DeepSeek、OpenAI、Ollama 等 OpenAI 兼容接口；设置中新增 AI 配置页和常用预设。",
+                "AI 结果包含标题、说明、截止日期、时间、优先级、标签和子任务，检查后再添加。",
+                "API Key 使用 Windows DPAPI 本机加密保存，不写入明文数据文件。"),
             new ReleaseNote("0.26.10.27", "2026-11-03",
                 "新增 MuseScore 乐谱支持：.mscz、.mscx、.mxl、.musicxml、.mid、.midi 自动归入“乐谱”分类。",
                 "带首页缩略图的 .mscz/.mxl 会在卡片和列表中显示乐谱封面，并读取作品名、作曲和编曲信息。",

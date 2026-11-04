@@ -2,6 +2,8 @@ using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Runtime.Serialization;
+using System.Security.Cryptography;
+using System.Text;
 using TaskPupu.Core.Utilities;
 
 namespace TaskPupu.Core.Models
@@ -70,6 +72,10 @@ namespace TaskPupu.Core.Models
         private int _focusMiniTheme;
         private double _focusMiniOpacity = 0.94;
         private bool _focusMiniAutoOpen;
+        private bool _aiTaskEnabled = true;
+        private string _aiEndpoint = "https://api.deepseek.com/v1/chat/completions";
+        private string _aiModel = "deepseek-chat";
+        private string _aiApiKey = string.Empty;
 
         [DataMember(Order = 1)]
         public ThemeMode Theme
@@ -442,6 +448,85 @@ namespace TaskPupu.Core.Models
             set => SetField(ref _focusMiniAutoOpen, value);
         }
 
+        [DataMember(Order = 55)]
+        public bool AiTaskEnabled
+        {
+            get => _aiTaskEnabled;
+            set => SetField(ref _aiTaskEnabled, value);
+        }
+
+        [DataMember(Order = 56)]
+        public string AiEndpoint
+        {
+            get => _aiEndpoint;
+            set => SetField(ref _aiEndpoint,
+                string.IsNullOrWhiteSpace(value) ? "https://api.deepseek.com/v1/chat/completions" : value.Trim());
+        }
+
+        [DataMember(Order = 57)]
+        public string AiModel
+        {
+            get => _aiModel;
+            set => SetField(ref _aiModel, string.IsNullOrWhiteSpace(value) ? "deepseek-chat" : value.Trim());
+        }
+
+        [DataMember(Order = 58)]
+        public string AiApiKeyProtected { get; set; } = string.Empty;
+
+        [IgnoreDataMember]
+        public string AiApiKey
+        {
+            get => _aiApiKey;
+            set
+            {
+                if (!SetField(ref _aiApiKey, value ?? string.Empty))
+                {
+                    return;
+                }
+
+                AiApiKeyProtected = ProtectAiKey(_aiApiKey);
+                OnPropertyChanged(nameof(AiApiKeyProtected));
+            }
+        }
+
+        private static string ProtectAiKey(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                return string.Empty;
+            }
+
+            try
+            {
+                var bytes = ProtectedData.Protect(Encoding.UTF8.GetBytes(value), null,
+                    DataProtectionScope.CurrentUser);
+                return Convert.ToBase64String(bytes);
+            }
+            catch
+            {
+                return string.Empty;
+            }
+        }
+
+        private static string UnprotectAiKey(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return string.Empty;
+            }
+
+            try
+            {
+                var bytes = ProtectedData.Unprotect(Convert.FromBase64String(value), null,
+                    DataProtectionScope.CurrentUser);
+                return Encoding.UTF8.GetString(bytes);
+            }
+            catch
+            {
+                return string.Empty;
+            }
+        }
+
         [OnDeserializing]
         private void OnDeserializing(StreamingContext context)
         {
@@ -455,6 +540,11 @@ namespace TaskPupu.Core.Models
             _focusLongBreakMinutes = 15;
             _focusLongBreakInterval = 4;
             _focusMiniOpacity = 0.94;
+            _aiTaskEnabled = true;
+            _aiEndpoint = "https://api.deepseek.com/v1/chat/completions";
+            _aiModel = "deepseek-chat";
+            _aiApiKey = string.Empty;
+            AiApiKeyProtected = string.Empty;
         }
 
         [OnDeserialized]
@@ -502,6 +592,12 @@ namespace TaskPupu.Core.Models
             _focusMiniStyle = _focusMiniStyle < 0 || _focusMiniStyle > 2 ? 0 : _focusMiniStyle;
             _focusMiniTheme = _focusMiniTheme < 0 || _focusMiniTheme > 2 ? 0 : _focusMiniTheme;
             _focusMiniOpacity = Math.Max(0.35, Math.Min(1.0, _focusMiniOpacity));
+            _aiEndpoint = string.IsNullOrWhiteSpace(_aiEndpoint)
+                ? "https://api.deepseek.com/v1/chat/completions"
+                : _aiEndpoint.Trim();
+            _aiModel = string.IsNullOrWhiteSpace(_aiModel) ? "deepseek-chat" : _aiModel.Trim();
+            AiApiKeyProtected = AiApiKeyProtected ?? string.Empty;
+            _aiApiKey = UnprotectAiKey(AiApiKeyProtected);
         }
 
         private static ObservableCollection<NoteTemplate> CreateDefaultNoteTemplates()
