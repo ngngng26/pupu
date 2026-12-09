@@ -23,6 +23,7 @@ namespace TaskPupu.Views
             string timeZoneId = null)
         {
             InitializeComponent();
+            TaskPupu.Services.FramelessWindowHelper.Attach(this);
             _date = date;
             _time = time ?? string.Empty;
             _endDate = endDate;

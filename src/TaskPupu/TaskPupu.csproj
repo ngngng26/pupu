@@ -14,8 +14,8 @@
     <Description>本地任务与文件管理工具</Description>
     <Version>0.26.10</Version>
     <FileVersion>0.26.10</FileVersion>
-    <InformationalVersion>0.26.10.28</InformationalVersion>
-    <ProductVersion>0.26.10.28</ProductVersion>
+    <InformationalVersion>0.26.10.36</InformationalVersion>
+    <ProductVersion>0.26.10.36</ProductVersion>
     <Deterministic>true</Deterministic>
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>

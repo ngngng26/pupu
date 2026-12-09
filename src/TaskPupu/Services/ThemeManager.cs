@@ -102,6 +102,10 @@ namespace TaskPupu.Services
     {
         private const int DwmUseImmersiveDarkMode = 20;
         private const int DwmUseImmersiveDarkModeBefore20H1 = 19;
+        private const int DwmWindowCornerPreference = 33;
+        private const int DwmWindowCornerRound = 2;
+        private const int DwmBorderColor = 34;
+        private const int DwmColorNone = unchecked((int)0xFFFFFFFE);
 
         public static void Attach(Window window)
         {
@@ -117,6 +121,7 @@ namespace TaskPupu.Services
             {
                 ThemeManager.ThemeChanged -= apply;
             };
+            FramelessWindowHelper.Attach(window);
         }
 
         public static void ApplyTitleBar(Window window)
@@ -134,6 +139,13 @@ namespace TaskPupu.Services
                 {
                     DwmSetWindowAttribute(handle, DwmUseImmersiveDarkModeBefore20H1, ref value, sizeof(int));
                 }
+
+                // Windows 11: keep the rounded window corners but remove the
+                // 1px accent outline. Older Windows versions ignore these.
+                var round = DwmWindowCornerRound;
+                DwmSetWindowAttribute(handle, DwmWindowCornerPreference, ref round, sizeof(int));
+                var noBorder = DwmColorNone;
+                DwmSetWindowAttribute(handle, DwmBorderColor, ref noBorder, sizeof(int));
             }
             catch
             {

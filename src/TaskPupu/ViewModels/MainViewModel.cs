@@ -679,7 +679,7 @@ namespace TaskPupu.ViewModels
 
         public AppSettings Settings { get; }
         public string DataRoot => _repository.Paths.DataRoot;
-        public string AppVersion => "0.26.10.28";
+        public string AppVersion => "0.26.10.36";
         public IReadOnlyList<ReleaseNote> AppReleaseNotes => ReleaseNotes.All;
 
         public string UserGreeting
@@ -4110,7 +4110,7 @@ namespace TaskPupu.ViewModels
             ShowSnackbar("已恢复清单「" + list.Name + "」", false);
         }
 
-        public void MoveList(TaskList source, TaskList target)
+        public void MoveList(TaskList source, TaskList target, bool after = false)
         {
             if (source == null || target == null || ReferenceEquals(source, target))
             {
@@ -4118,13 +4118,22 @@ namespace TaskPupu.ViewModels
             }
 
             var oldIndex = Lists.IndexOf(source);
-            var newIndex = Lists.IndexOf(target);
-            if (oldIndex < 0 || newIndex < 0)
+            var targetIndex = Lists.IndexOf(target);
+            if (oldIndex < 0 || targetIndex < 0)
             {
                 return;
             }
 
-            Lists.Move(oldIndex, newIndex);
+            Lists.Remove(source);
+            targetIndex = Lists.IndexOf(target);
+            if (targetIndex < 0)
+            {
+                Lists.Insert(oldIndex, source);
+                return;
+            }
+
+            var insertIndex = after ? targetIndex + 1 : targetIndex;
+            Lists.Insert(Math.Max(0, Math.Min(Lists.Count, insertIndex)), source);
             RebuildVisibleLists();
             ScheduleSave();
             ShowSnackbar("清单顺序已更新", false);
@@ -4454,22 +4463,43 @@ namespace TaskPupu.ViewModels
             return int.MaxValue;
         }
 
-        public void MoveTagBefore(string source, string target)
+        public void MoveTagBefore(string source, string target, bool after = false)
         {
             MoveOrderBefore(
                 Settings.TagOrder,
                 _tagNavItems.Select(x => x.Name).ToList(),
                 source,
-                target);
+                target,
+                after);
         }
 
-        public void MoveFilterBefore(string source, string target)
+        public void MoveTagToEnd(string source)
+        {
+            MoveOrderToEnd(
+                Settings.TagOrder,
+                _tagNavItems.Select(x => x.Name).ToList(),
+                source);
+        }
+
+        public void MoveFilterBefore(string source, string target, bool after = false)
         {
             MoveOrderBefore(
                 Settings.FilterOrder,
                 _filterNavItems.Select(x => x.Key).ToList(),
                 source,
-                target);
+                target,
+                after);
+            RebuildFilterNavigation();
+            UpdateCounts(DateTime.Now);
+            RefreshView();
+        }
+
+        public void MoveFilterToEnd(string source)
+        {
+            MoveOrderToEnd(
+                Settings.FilterOrder,
+                _filterNavItems.Select(x => x.Key).ToList(),
+                source);
             RebuildFilterNavigation();
             UpdateCounts(DateTime.Now);
             RefreshView();
@@ -4479,7 +4509,8 @@ namespace TaskPupu.ViewModels
             ObservableCollection<string> order,
             IList<string> current,
             string source,
-            string target)
+            string target,
+            bool after)
         {
             if (string.IsNullOrWhiteSpace(source) || string.IsNullOrWhiteSpace(target) ||
                 string.Equals(source, target, StringComparison.OrdinalIgnoreCase))
@@ -4495,7 +4526,41 @@ namespace TaskPupu.ViewModels
 
             list.Remove(source);
             var index = list.IndexOf(target);
-            list.Insert(index < 0 ? list.Count : index, source);
+            if (index < 0)
+            {
+                list.Add(source);
+            }
+            else
+            {
+                list.Insert(after ? index + 1 : index, source);
+            }
+
+            ReplaceOrder(order, list);
+        }
+
+        private void MoveOrderToEnd(
+            ObservableCollection<string> order,
+            IList<string> current,
+            string source)
+        {
+            if (string.IsNullOrWhiteSpace(source))
+            {
+                return;
+            }
+
+            var list = current.ToList();
+            if (!list.Contains(source))
+            {
+                return;
+            }
+
+            list.Remove(source);
+            list.Add(source);
+            ReplaceOrder(order, list);
+        }
+
+        private void ReplaceOrder(ObservableCollection<string> order, IList<string> list)
+        {
             order.Clear();
             foreach (var item in list)
             {
@@ -5022,6 +5087,9 @@ namespace TaskPupu.ViewModels
                 _completedTasks.Add(task);
             }
 
+            var previousSelected = SelectedTask;
+            var previousVisible = _sections.SelectMany(x => x.Tasks).ToList();
+            var previousIndex = previousSelected == null ? -1 : previousVisible.IndexOf(previousSelected);
             BuildSections(result, now);
             IsSearchActive = result.HasSearch;
             HasVisibleTasks = _sections.Any(x => x.Tasks.Count > 0);
@@ -5042,7 +5110,7 @@ namespace TaskPupu.ViewModels
             }
             else
             {
-                AutoSelectFirstVisibleTask();
+                AutoSelectFirstVisibleTask(previousSelected, previousVisible, previousIndex);
                 _searchResults.Clear();
                 SearchPageCountText = string.Empty;
                 HasSearchResults = false;
@@ -5230,7 +5298,10 @@ namespace TaskPupu.ViewModels
             }
         }
 
-        private void AutoSelectFirstVisibleTask()
+        private void AutoSelectFirstVisibleTask(
+            TaskItem previousSelected = null,
+            IList<TaskItem> previousVisible = null,
+            int previousIndex = -1)
         {
             if (SelectedNote != null)
             {
@@ -5247,6 +5318,18 @@ namespace TaskPupu.ViewModels
             if (SelectedTask != null && visible.Contains(SelectedTask) && !SelectedTask.IsDeleted)
             {
                 return;
+            }
+
+            if (previousSelected != null && previousIndex >= 0)
+            {
+                var next = previousIndex < visible.Count
+                    ? visible[previousIndex]
+                    : visible[visible.Count - 1];
+                if (next != null && !next.IsDeleted)
+                {
+                    SelectedTask = next;
+                    return;
+                }
             }
 
             var candidate = _sections

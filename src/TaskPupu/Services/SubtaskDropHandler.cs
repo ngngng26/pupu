@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Windows;
 using System.Windows.Controls;
@@ -17,6 +18,7 @@ namespace TaskPupu.Services
 
         public void DragLeave(IDropInfo dropInfo)
         {
+            AnimatedInsertionAdorner.ResetActive();
         }
 
         public void DragOver(IDropInfo dropInfo)
@@ -33,11 +35,12 @@ namespace TaskPupu.Services
             }
 
             dropInfo.Effects = DragDropEffects.Move;
-            dropInfo.DropTargetAdorner = typeof(DropTargetInsertionAdorner);
+            dropInfo.DropTargetAdorner = typeof(AnimatedInsertionAdorner);
         }
 
         public void Drop(IDropInfo dropInfo)
         {
+            AnimatedInsertionAdorner.ResetActive();
             if (!(dropInfo?.Data is Subtask source) || !(dropInfo.TargetCollection is IList targetCollection))
             {
                 return;
@@ -49,7 +52,12 @@ namespace TaskPupu.Services
                 return;
             }
 
-            var sourceCollection = (dropInfo.DragInfo?.VisualSource as ItemsControl)?.ItemsSource as IList;
+            var sourceCollection = dropInfo.DragInfo?.SourceCollection as IList;
+            if (sourceCollection == null)
+            {
+                sourceCollection = (dropInfo.DragInfo?.VisualSource as ItemsControl)?.ItemsSource as IList;
+            }
+
             if (sourceCollection != null)
             {
                 sourceCollection.Remove(source);
@@ -59,12 +67,18 @@ namespace TaskPupu.Services
                 targetCollection.Remove(source);
             }
 
+            var after = dropInfo.InsertPosition == RelativeInsertPosition.AfterTargetItem;
             var index = target == null ? targetCollection.Count : targetCollection.IndexOf(target);
             if (index < 0)
             {
                 index = targetCollection.Count;
             }
+            else if (after)
+            {
+                index++;
+            }
 
+            index = Math.Max(0, Math.Min(targetCollection.Count, index));
             targetCollection.Insert(index, source);
             var vm = Application.Current?.MainWindow?.DataContext as MainViewModel;
             vm?.NotifySubtaskOrderChanged();
