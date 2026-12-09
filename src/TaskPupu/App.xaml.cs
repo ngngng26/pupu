@@ -18,9 +18,20 @@ namespace TaskPupu
         private Mutex _singleInstanceMutex;
         private AppLogger _logger;
 
+        private static void OnAnyWindowLoaded(object sender, RoutedEventArgs e)
+        {
+            if (sender is Window window)
+            {
+                FramelessWindowHelper.Attach(window);
+            }
+        }
+
         protected override async void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
+            EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
+                new RoutedEventHandler(OnAnyWindowLoaded));
+            DragPreviewAlignment.Install();
             DispatcherUnhandledException += OnDispatcherUnhandledException;
             AppDomain.CurrentDomain.UnhandledException += (sender, args) =>
             {

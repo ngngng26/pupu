@@ -1,0 +1,85 @@
+<UserControl x:Class="TaskPupu.Controls.NumberWheel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="88"
+             Height="58"
+             Focusable="True"
+             ToolTip="滚动鼠标滚轮或点击箭头选择"
+             PreviewMouseWheel="Wheel_OnPreviewMouseWheel"
+             PreviewKeyDown="Wheel_OnPreviewKeyDown">
+    <UserControl.Resources>
+        <Style x:Key="WheelArrowButton" TargetType="Button">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+            <Setter Property="FontSize" Value="8" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ArrowBg" Background="{TemplateBinding Background}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ArrowBg" Property="Background" Value="{DynamicResource SoftBlueBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ArrowBg" Property="Background" Value="{DynamicResource RowSelectedBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Border x:Name="WheelSurface"
+            Background="{DynamicResource SearchBackgroundBrush}"
+            BorderBrush="{DynamicResource SoftBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="9"
+            Padding="6,2,4,2">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="16" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="16" />
+            </Grid.RowDefinitions>
+
+            <TextBlock x:Name="PreviousText" Grid.Row="0" Grid.Column="0"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                       FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}"
+                       IsHitTestVisible="False" />
+            <TextBlock x:Name="ValueText" Grid.Row="1" Grid.Column="0"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                       FontSize="16" FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextPrimaryBrush}"
+                       IsHitTestVisible="False" />
+            <TextBlock x:Name="NextText" Grid.Row="2" Grid.Column="0"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                       FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}"
+                       IsHitTestVisible="False" />
+
+            <StackPanel Grid.RowSpan="3" Grid.Column="1"
+                        VerticalAlignment="Center" Margin="2,0,0,0">
+                <Button x:Name="UpButton" Style="{StaticResource WheelArrowButton}"
+                        Content="&#xE70E;" Click="UpButton_OnClick"
+                        AutomationProperties.Name="增加" />
+                <Button x:Name="DownButton" Style="{StaticResource WheelArrowButton}"
+                        Content="&#xE70D;" Click="DownButton_OnClick"
+                        AutomationProperties.Name="减少" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>
