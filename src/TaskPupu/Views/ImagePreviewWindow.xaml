@@ -21,8 +21,6 @@
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
                 <Button x:Name="OpenFileButton" Content="打开原文件" Style="{StaticResource GhostButton}"
                         FontSize="10.5" Padding="9,4" Click="OpenFileOnClick" />
-                <Button Content="关闭" Style="{StaticResource SecondaryButton}"
-                        FontSize="10.5" Padding="12,4" Margin="6,0,0,0" Click="CloseOnClick" />
             </StackPanel>
         </Grid>
         <Border Grid.Row="1" Background="#101318" BorderBrush="{DynamicResource AppBorderBrush}"

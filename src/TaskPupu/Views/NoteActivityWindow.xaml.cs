@@ -13,6 +13,7 @@ namespace TaskPupu.Views
         public NoteActivityWindow(MainViewModel viewModel, NoteItem note)
         {
             InitializeComponent();
+            TaskPupu.Services.FramelessWindowHelper.Attach(this);
             _note = note;
             if (note == null)
             {

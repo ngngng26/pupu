@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Media;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
 using TaskPupu.Core.Models;
@@ -77,6 +78,8 @@ namespace TaskPupu.Views
                 ResetClock();
             }
         }
+
+        private bool _selectingAll;
 
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -587,12 +590,31 @@ namespace TaskPupu.Views
             }
         }
 
-        private void SelectAllOnClick(object sender, RoutedEventArgs e)
+        private async void SelectAllOnClick(object sender, RoutedEventArgs e)
         {
-            var allSelected = _viewModel.FocusSessions.All(x => x.IsSelected);
-            foreach (var session in _viewModel.FocusSessions)
+            if (_selectingAll)
             {
-                session.IsSelected = !allSelected;
+                return;
+            }
+
+            var sessions = _viewModel.FocusSessions.ToList();
+            var allSelected = sessions.Count > 0 && sessions.All(x => x.IsSelected);
+            var target = !allSelected;
+            _selectingAll = true;
+            try
+            {
+                for (var i = 0; i < sessions.Count; i++)
+                {
+                    sessions[i].IsSelected = target;
+                    if (SystemParameters.ClientAreaAnimation && i < 11 && i < sessions.Count - 1)
+                    {
+                        await Task.Delay(20);
+                    }
+                }
+            }
+            finally
+            {
+                _selectingAll = false;
             }
         }
 
