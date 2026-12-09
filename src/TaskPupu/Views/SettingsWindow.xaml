@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:TaskPupu.Controls"
         xmlns:views="clr-namespace:TaskPupu.Views"
+        xmlns:services="clr-namespace:TaskPupu.Services"
         Title="设置 · 任务噗噗"
         Icon="pack://application:,,,/Assets/app.ico"
         Width="1060"
@@ -25,9 +26,6 @@
                 <TextBlock Text="一切都在本地，安安静静地帮你记着。" Margin="0,5,0,0" FontSize="13"
                            Foreground="{DynamicResource TextMutedBrush}" />
             </StackPanel>
-            <Button Content="&#xE711;" Style="{StaticResource IconButton}" HorizontalAlignment="Right"
-                    VerticalAlignment="Top" Click="CloseOnClick" ToolTip="关闭设置"
-                    AutomationProperties.Name="关闭设置" />
         </Grid>
 
         <Grid Grid.Row="1" Margin="30,0,30,26">
@@ -360,7 +358,7 @@
                                    Foreground="{DynamicResource TextMutedBrush}" />
                         <TextBlock Text="计时选项" FontSize="11.5" FontWeight="SemiBold" Margin="0,14,0,7"
                                    Foreground="{DynamicResource TextSecondaryBrush}" />
-                        <Grid>
+                        <Grid services:RelatedToggleFeedback.Enabled="True">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="12" />
@@ -378,30 +376,34 @@
                             <StackPanel>
                                 <TextBlock Text="番茄时长（分钟）" FontSize="10.5" Margin="1,0,0,4"
                                            Foreground="{DynamicResource TextMutedBrush}" />
-                                <TextBox Style="{StaticResource MetaTextBox}"
-                                         Text="{Binding Settings.FocusMinutes, UpdateSourceTrigger=PropertyChanged}"
-                                         AutomationProperties.Name="番茄时长" />
+                                <controls:NumberWheel Value="{Binding Settings.FocusMinutes, Mode=TwoWay}"
+                                                      Minimum="5" Maximum="180" Step="5"
+                                                      HorizontalAlignment="Left"
+                                                      AutomationProperties.Name="番茄时长" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="短休息时长（分钟）" FontSize="10.5" Margin="1,0,0,4"
                                            Foreground="{DynamicResource TextMutedBrush}" />
-                                <TextBox Style="{StaticResource MetaTextBox}"
-                                         Text="{Binding Settings.FocusShortBreakMinutes, UpdateSourceTrigger=PropertyChanged}"
-                                         AutomationProperties.Name="短休息时长" />
+                                <controls:NumberWheel Value="{Binding Settings.FocusShortBreakMinutes, Mode=TwoWay}"
+                                                      Minimum="1" Maximum="60" Step="1"
+                                                      HorizontalAlignment="Left"
+                                                      AutomationProperties.Name="短休息时长" />
                             </StackPanel>
                             <StackPanel Grid.Row="2">
                                 <TextBlock Text="长休息时长（分钟）" FontSize="10.5" Margin="1,0,0,4"
                                            Foreground="{DynamicResource TextMutedBrush}" />
-                                <TextBox Style="{StaticResource MetaTextBox}"
-                                         Text="{Binding Settings.FocusLongBreakMinutes, UpdateSourceTrigger=PropertyChanged}"
-                                         AutomationProperties.Name="长休息时长" />
+                                <controls:NumberWheel Value="{Binding Settings.FocusLongBreakMinutes, Mode=TwoWay}"
+                                                      Minimum="1" Maximum="120" Step="5"
+                                                      HorizontalAlignment="Left"
+                                                      AutomationProperties.Name="长休息时长" />
                             </StackPanel>
                             <StackPanel Grid.Row="2" Grid.Column="2">
                                 <TextBlock Text="长休息间隔番茄数" FontSize="10.5" Margin="1,0,0,4"
                                            Foreground="{DynamicResource TextMutedBrush}" />
-                                <TextBox Style="{StaticResource MetaTextBox}"
-                                         Text="{Binding Settings.FocusLongBreakInterval, UpdateSourceTrigger=PropertyChanged}"
-                                         AutomationProperties.Name="长休息间隔" />
+                                <controls:NumberWheel Value="{Binding Settings.FocusLongBreakInterval, Mode=TwoWay}"
+                                                      Minimum="1" Maximum="12" Step="1"
+                                                      HorizontalAlignment="Left"
+                                                      AutomationProperties.Name="长休息间隔" />
                             </StackPanel>
                             <CheckBox Grid.Row="4" Content="自动开始下个番茄"
                                       IsChecked="{Binding Settings.FocusAutoStartNext, Mode=TwoWay}"
@@ -514,7 +516,7 @@
                                     HorizontalAlignment="Right" VerticalAlignment="Top"
                                     Command="{Binding ResetUiModulesCommand}" />
                         </Grid>
-                        <UniformGrid Columns="2" Margin="0,12,0,0">
+                        <UniformGrid Columns="2" Margin="0,12,0,0" services:RelatedToggleFeedback.Enabled="True">
                             <CheckBox Content="侧边栏 · 清单" IsChecked="{Binding Settings.ShowLists, Mode=TwoWay}" Margin="0,0,0,8" />
                             <CheckBox Content="侧边栏 · 标签" IsChecked="{Binding Settings.ShowTags, Mode=TwoWay}" Margin="0,0,0,8" />
                             <CheckBox Content="侧边栏 · 过滤器" IsChecked="{Binding Settings.ShowFilters, Mode=TwoWay}" Margin="0,0,0,8" />
@@ -535,7 +537,7 @@
                         <TextBlock Text="左侧图标栏" Style="{StaticResource SectionTitleText}" />
                         <TextBlock Text="可以隐藏图标栏，或把它放到侧边栏的右侧。" Margin="0,4,0,0" FontSize="12"
                                    Foreground="{DynamicResource TextMutedBrush}" />
-                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0" services:RelatedToggleFeedback.Enabled="True">
                             <CheckBox Content="显示图标栏" IsChecked="{Binding Settings.ShowRail, Mode=TwoWay}" Margin="0,0,18,0" />
                             <CheckBox Content="图标栏放在整个界面右侧" IsChecked="{Binding Settings.RailOnRight, Mode=TwoWay}" />
                         </StackPanel>

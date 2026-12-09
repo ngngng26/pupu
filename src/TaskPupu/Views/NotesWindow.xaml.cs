@@ -18,6 +18,7 @@ namespace TaskPupu.Views
         public NotesWindow(MainViewModel main)
         {
             InitializeComponent();
+            TaskPupu.Services.FramelessWindowHelper.Attach(this);
             _main = main;
             _module = new NoteModuleViewModel(main);
             DataContext = _module;

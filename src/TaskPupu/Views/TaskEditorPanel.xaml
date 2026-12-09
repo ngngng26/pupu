@@ -353,7 +353,7 @@
                             <ItemsControl ItemsSource="{Binding Task.Subtasks}" Margin="0,7,0,0"
                                           dd:DragDrop.IsDragSource="True"
                                           dd:DragDrop.IsDropTarget="True"
-                                          dd:DragDrop.UseDefaultDragAdorner="True"
+                                          dd:DragDrop.UseDefaultDragAdorner="True" dd:DragDrop.DragMouseAnchorPoint="0,0" dd:DragDrop.DragAdornerTranslation="0,0"
                                           Loaded="SubtaskItemsControl_OnLoaded">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
@@ -405,7 +405,7 @@
                                             <ItemsControl ItemsSource="{Binding Children}" Margin="18,0,0,0"
                                                           dd:DragDrop.IsDragSource="True"
                                                           dd:DragDrop.IsDropTarget="True"
-                                                          dd:DragDrop.UseDefaultDragAdorner="True"
+                                                          dd:DragDrop.UseDefaultDragAdorner="True" dd:DragDrop.DragMouseAnchorPoint="0,0" dd:DragDrop.DragAdornerTranslation="0,0"
                                                           Loaded="SubtaskItemsControl_OnLoaded">
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate>

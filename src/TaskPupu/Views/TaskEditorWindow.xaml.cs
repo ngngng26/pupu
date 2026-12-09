@@ -12,6 +12,7 @@ namespace TaskPupu.Views
         public TaskEditorWindow(MainViewModel viewModel, TaskItem task)
         {
             InitializeComponent();
+            TaskPupu.Services.FramelessWindowHelper.Attach(this);
             _viewModel = viewModel;
             _task = task;
             Panel.Task = task;

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using TaskPupu.Core.Models;
+using TaskPupu.Services;
 using TaskPupu.ViewModels;
 
 namespace TaskPupu.Views
@@ -16,6 +17,7 @@ namespace TaskPupu.Views
         public NoteEditorWindow(MainViewModel viewModel, NoteItem note, bool fullscreen = false)
         {
             InitializeComponent();
+            FramelessWindowHelper.Attach(this);
             _viewModel = viewModel;
             _note = note;
             Panel.Note = note;
@@ -80,16 +82,18 @@ namespace TaskPupu.Views
                 WindowStyle = WindowStyle.None;
                 ResizeMode = ResizeMode.NoResize;
                 WindowState = WindowState.Maximized;
+                FramelessWindowHelper.SetTitleBarVisible(this, false);
                 FullscreenButton.Content = "\uE73F";
                 FullscreenButton.ToolTip = "退出全屏";
             }
             else
             {
-                WindowStyle = WindowStyle.SingleBorderWindow;
+                WindowStyle = WindowStyle.None;
                 ResizeMode = ResizeMode.CanResize;
                 WindowState = WindowState.Normal;
                 Width = _restoreWidth > 600 ? _restoreWidth : 820;
                 Height = _restoreHeight > 520 ? _restoreHeight : 760;
+                FramelessWindowHelper.SetTitleBarVisible(this, true);
                 FullscreenButton.Content = "\uE740";
                 FullscreenButton.ToolTip = "全屏编辑";
             }

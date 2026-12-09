@@ -15,6 +15,7 @@ namespace TaskPupu.Views
         public TaskPickerWindow(IEnumerable<TaskItem> tasks, Guid? excludedTaskId = null)
         {
             InitializeComponent();
+            TaskPupu.Services.FramelessWindowHelper.Attach(this);
             _allTasks = (tasks ?? Enumerable.Empty<TaskItem>())
                 .Where(x => !x.IsDeleted && !x.IsCompleted)
                 .OrderBy(x => x.Title, StringComparer.CurrentCultureIgnoreCase)
