@@ -7,6 +7,7 @@ namespace TaskPupu.Views
         public TextInputWindow(string title, string prompt, string initialValue = "")
         {
             InitializeComponent();
+            TaskPupu.Services.FramelessWindowHelper.Attach(this);
             Title = title;
             PromptText.Text = prompt;
             ValueBox.Text = initialValue ?? string.Empty;
