@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
@@ -50,12 +52,16 @@ namespace TaskPupu
         private TaskItem _activeTask;
         private Border _activeTaskAnchor;
         private ReminderWindow _reminderWindow;
+        private bool _titleBarDragArmed;
+        private Point _titleBarDragStart;
+        private double _taskCompletionScrollOffset = -1;
         private readonly Queue<TaskReminderEventArgs> _reminderQueue = new Queue<TaskReminderEventArgs>();
 
         public MainWindow()
         {
             InitializeComponent();
             WindowThemeHelper.Attach(this);
+            UpdateWindowButtons();
             DuePicker.Confirmed += DuePickerOnConfirmed;
             DuePicker.Cleared += DuePickerOnCleared;
             DuePicker.CloseRequested += DuePickerOnCloseRequested;
@@ -276,6 +282,7 @@ namespace TaskPupu
             _subscribedSettings = vm.Settings;
             _subscribedSettings.PropertyChanged += SettingsOnPropertyChanged;
             ApplyRailSettings();
+            // 清单：行边缘排序 / 行中部建文件夹 / 标题归入或移出；标签与过滤器：上下排序。
             GongDragDrop.SetDropHandler(ListItemsControl, new SidebarDropHandler(SidebarDragKind.Lists));
             GongDragDrop.SetDropHandler(TagItemsControl, new SidebarDropHandler(SidebarDragKind.Tags));
             GongDragDrop.SetDropHandler(FilterItemsControl, new SidebarDropHandler(SidebarDragKind.Filters));
@@ -590,6 +597,118 @@ namespace TaskPupu
                 Grid.SetColumn(RailLayer, 0);
                 Grid.SetColumn(RailOverlay, 0);
             }
+        }
+
+        private void Window_OnStateChanged(object sender, EventArgs e)
+        {
+            UpdateWindowButtons();
+        }
+
+        private void UpdateWindowButtons()
+        {
+            if (MaximizeButton == null)
+            {
+                return;
+            }
+
+            var maximized = WindowState == WindowState.Maximized;
+            MaximizeButton.Content = maximized ? "\uE923" : "\uE922";
+            MaximizeButton.ToolTip = maximized ? "还原" : "最大化";
+            AutomationProperties.SetName(MaximizeButton, maximized ? "还原窗口" : "最大化窗口");
+        }
+
+        private void TitleBar_OnMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ChangedButton != MouseButton.Left || IsInteractiveElement(e.OriginalSource as DependencyObject))
+            {
+                return;
+            }
+
+            if (e.ClickCount == 2)
+            {
+                ToggleMaximize();
+                e.Handled = true;
+                return;
+            }
+
+            _titleBarDragStart = PointToScreen(e.GetPosition(this));
+            _titleBarDragArmed = true;
+        }
+
+        private void TitleBar_OnMouseMove(object sender, MouseEventArgs e)
+        {
+            if (!_titleBarDragArmed || e.LeftButton != MouseButtonState.Pressed)
+            {
+                return;
+            }
+
+            var current = PointToScreen(e.GetPosition(this));
+            if (Math.Abs(current.X - _titleBarDragStart.X) < 4 &&
+                Math.Abs(current.Y - _titleBarDragStart.Y) < 4)
+            {
+                return;
+            }
+
+            _titleBarDragArmed = false;
+            try
+            {
+                if (WindowState == WindowState.Maximized)
+                {
+                    var point = e.GetPosition(this);
+                    var widthRatio = Math.Max(0.1, Math.Min(0.9, point.X / Math.Max(1, ActualWidth)));
+                    WindowState = WindowState.Normal;
+                    Left = current.X - Width * widthRatio;
+                    Top = current.Y - Math.Max(0, point.Y);
+                }
+
+                DragMove();
+            }
+            catch
+            {
+                // The mouse may be released before DragMove starts.
+            }
+        }
+
+        private void TitleBar_OnMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            _titleBarDragArmed = false;
+        }
+
+        private static bool IsInteractiveElement(DependencyObject source)
+        {
+            while (source != null)
+            {
+                if (source is ButtonBase || source is TextBoxBase || source is ComboBox)
+                {
+                    return true;
+                }
+
+                source = VisualTreeHelper.GetParent(source);
+            }
+
+            return false;
+        }
+
+        private void ToggleMaximize()
+        {
+            WindowState = WindowState == WindowState.Maximized
+                ? WindowState.Normal
+                : WindowState.Maximized;
+        }
+
+        private void MinimizeWindowOnClick(object sender, RoutedEventArgs e)
+        {
+            WindowState = WindowState.Minimized;
+        }
+
+        private void MaximizeWindowOnClick(object sender, RoutedEventArgs e)
+        {
+            ToggleMaximize();
+        }
+
+        private void CloseWindowOnClick(object sender, RoutedEventArgs e)
+        {
+            Close();
         }
 
         private void Window_OnClosing(object sender, System.ComponentModel.CancelEventArgs e)
@@ -1818,13 +1937,12 @@ namespace TaskPupu
                 : string.Empty;
         }
 
+        /// <summary>底部"拖到这里移出文件夹"投放区：只处理移出。</summary>
         private void UngroupDropZone_OnLoaded(object sender, RoutedEventArgs e)
         {
             if (sender is FrameworkElement element)
             {
-                GongDragDrop.SetDropHandler(
-                    element,
-                    new SidebarDropHandler(SidebarDragKind.UngroupList));
+                GongDragDrop.SetDropHandler(element, new SidebarDropHandler(SidebarDragKind.UngroupList));
             }
         }
 
@@ -2344,6 +2462,26 @@ namespace TaskPupu
             ViewModel.OpenNote(note);
             EditorWindows.ShowNote(ViewModel, note);
             e.Handled = true;
+        }
+
+        private void TaskComplete_OnPreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ChangedButton != MouseButton.Left || MainScrollViewer == null)
+            {
+                return;
+            }
+
+            _taskCompletionScrollOffset = MainScrollViewer.VerticalOffset;
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (MainScrollViewer == null || _taskCompletionScrollOffset < 0)
+                {
+                    return;
+                }
+
+                MainScrollViewer.ScrollToVerticalOffset(_taskCompletionScrollOffset);
+                _taskCompletionScrollOffset = -1;
+            }), System.Windows.Threading.DispatcherPriority.ContextIdle);
         }
 
         private void TaskRow_OnPreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
