@@ -198,7 +198,7 @@ try {
     Start-Sleep -Milliseconds 500
     $themeCombo = Find-ByTypeAndName $settingsWindow ([System.Windows.Automation.ControlType]::ComboBox) '主题'
     Assert-True ($null -ne $themeCombo) 'Theme combo not found'
-    $closeSettings = Find-ByTypeAndName $settingsWindow ([System.Windows.Automation.ControlType]::Button) '关闭设置'
+    $closeSettings = Find-ByTypeAndName $settingsWindow ([System.Windows.Automation.ControlType]::Button) '关闭窗口'
     Invoke-Element $closeSettings
     Start-Sleep -Milliseconds 500
     Write-Host 'OK settings window'
